@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}내 진단 기록 — AEO Clinic{% endblock %}
+{% block description %}이 브라우저에 저장한 AEO 진단 기록. 매주 새 에디션이 나오면 다시 열어 AEO 점수와 순위 변화를 확인하세요.{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <p class="eyebrow">저장한 진단</p>
+  <h1>내 진단 기록</h1>
+  <p class="lede">
+    진단서의 <strong>‘이 진단 저장’</strong> 버튼을 누르면 이 브라우저에 기록이 쌓입니다.
+    GenRank.com 지수는 매주 새 에디션으로 갱신되므로, 저장해 둔 브랜드를 다시 열어 <strong>AEO 점수 변화</strong>를 확인하세요.
+    기록은 이 브라우저에만 저장되며 서버로 보내지 않습니다.
+  </p>
+</section>
+
+<section class="panel" id="saved-panel">
+  <h2 class="section-title">저장한 브랜드 <small id="saved-count"></small></h2>
+  <div id="saved-list" class="saved-list"></div>
+  <p id="saved-empty" class="muted">
+    아직 저장한 진단이 없습니다. <a href="{{ url_for('index') }}">첫 화면</a>의 쇼케이스나 검색에서 브랜드를 진단하고
+    진단서의 <strong>‘이 진단 저장’</strong>을 눌러 보세요.
+  </p>
+  <p><button type="button" class="btn-mini" id="clear-saved" hidden>저장 기록 모두 지우기</button></p>
+</section>
+
+<section class="note-card">
+  <h2>주간 갱신 안내</h2>
+  <p>
+    GenRank.com 지수는 매주 새 에디션(일요일 시작 주)으로 갱신됩니다. 진단서 주소(<code>/rx/브랜드</code>)는
+    열 때마다 최신 데이터로 다시 계산되므로, 저장해 둔 브랜드를 한 주 뒤에 다시 열면 AEO 종합 점수·순위·차단 원인의 변화를
+    바로 볼 수 있습니다. 저장한 기록의 점수와 비교해 올랐는지 확인해 보세요.
+  </p>
+</section>
+{% endblock %}

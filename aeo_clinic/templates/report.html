@@ -1,6 +1,8 @@
 {% extends "base.html" %}
-{% block title %}{{ r.entity.name }} — AI 추천 처방전 · AEO Clinic{% endblock %}
-{% block description %}GenRank.com 데이터로 진단한 ‘{{ r.entity.name }}’의 6개 AI 성적표, 4주 추이, 인용 출처, AI 접근성과 오늘 할 일 3가지. 출처: GenRank.com{% endblock %}
+{% block title %}{{ r.entity.name }} AEO 진단 {{ score.total }}/100 ({{ score.grade.letter }}) — AI 추천 처방전 · AEO Clinic{% endblock %}
+{% block description %}‘{{ r.entity.name }}’의 6개 AI 성적표, AEO 종합 점수 {{ score.total }}/100({{ score.grade.letter }}), 핵심 차단 원인 3가지와 바로 붙여넣는 처방 코드 3종(robots.txt · llms.txt · JSON-LD), Before→After 점수 시뮬레이터. 출처: GenRank.com{% endblock %}
+{% block og_title %}{{ r.entity.name }} AEO 진단 {{ score.total }}/100 ({{ score.grade.letter }}) — AEO Clinic{% endblock %}
+{% block og_description %}6개 AI 노출률{% if r.score.inclusion_rate_4w is not none %} {{ r.score.inclusion_rate_4w|pct }}{% endif %} · 핵심 차단 원인 3가지 · 처방 코드 3종(robots.txt · llms.txt · JSON-LD) · Before→After 예상 점수. 출처: GenRank.com{% endblock %}
 
 {% block content %}
 <section class="report-hero">
@@ -26,6 +28,41 @@
   {% endif %}
 </section>
 
+<section class="score-hero grade-{{ score.grade.letter|lower }}" id="aeo-score">
+  <div class="score-hero-main">
+    <div class="score-ring grade-{{ score.grade.letter|lower }}" style="--p: {{ score.total }}" role="img" aria-label="AEO 종합 점수 {{ score.total }}점, 등급 {{ score.grade.letter }} {{ score.grade.label }}">
+      <div class="score-ring-inner">
+        <span class="score-num">{{ score.total }}</span>
+        <span class="score-den">/ 100</span>
+      </div>
+    </div>
+    <div class="score-hero-copy">
+      <p class="eyebrow">AEO 종합 점수</p>
+      <h2 class="score-headline">
+        {{ score.total }}<small>/100</small>
+        <span class="grade-badge grade-{{ score.grade.letter|lower }}">{{ score.grade.letter }}</span>
+        {{ score.grade.label }}
+      </h2>
+      <p class="muted score-formula">{{ score.formula }}</p>
+      <p class="score-actions">
+        <button type="button" class="button secondary" id="save-report" data-slug="{{ r.entity.slug }}" data-name="{{ r.entity.name }}" data-score="{{ score.total }}">이 진단 저장</button>
+        <span id="save-status" class="muted small" role="status"></span>
+        <a class="textlink" href="{{ url_for('my_page') }}">내 진단 기록 →</a>
+      </p>
+    </div>
+  </div>
+  <div class="score-parts-grid">
+    {% for p in score.parts %}
+    <div class="score-part">
+      <div class="part-head"><span>{{ p.title }}</span><strong>{{ p.points }}<small>/{{ p.max|int }}</small></strong></div>
+      <div class="part-bar" role="img" aria-label="{{ p.title }} {{ p.points }} / {{ p.max|int }}"><span style="width: {{ (p.points / p.max * 100)|round(1) }}%"></span></div>
+      <p class="part-detail">{{ p.detail }}</p>
+    </div>
+    {% endfor %}
+  </div>
+  <p class="credit">AEO 종합 점수는 GenRank.com API v2가 제공한 횟수(언급·시도·인용)로 AEO Clinic이 계산한 자체 지표입니다 · 출처: <a href="{{ r.links.entity }}" target="_blank" rel="noopener">GenRank.com</a></p>
+</section>
+
 <section class="stat-row" aria-label="핵심 지표">
   <div class="stat">
     <span class="stat-label">4주 언급</span>
@@ -49,6 +86,23 @@
   </div>
 </section>
 <p class="credit">출처: <a href="{{ r.links.entity }}" target="_blank" rel="noopener">GenRank.com</a> · GenRank API v2 ({{ r.meta.api_version or 'v2' }}, language={{ r.meta.language or 'ko' }}){% if r.window.from_week %} · {{ r.window.from_week }} ~ {{ r.window.to_week }} 4주 창{% endif %}</p>
+
+<section class="panel" id="blockers">
+  <h2 class="section-title">핵심 차단 원인 3가지 <small>점수를 잃은 이유</small></h2>
+  <ol class="blocker-list">
+    {% for b in blockers %}
+    <li class="blocker severity-{{ b.severity }}">
+      <span class="blocker-num">{{ loop.index }}</span>
+      <div class="blocker-body">
+        <p class="blocker-title">{{ b.title }}</p>
+        <p class="blocker-detail">{{ b.detail }}</p>
+        {% if b.gain_hint %}<span class="blocker-gain">회복 가능 {{ b.gain_hint }}</span>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="credit">출처: <a href="{{ r.links.entity }}" target="_blank" rel="noopener">GenRank.com</a> · 진단 규칙으로 자동 선정</p>
+</section>
 
 <section class="rx-section" id="prescriptions">
   <h2 class="section-title">오늘 할 일 3가지 <small>처방 카드</small></h2>
@@ -82,6 +136,85 @@
     </p>
   </article>
   {% endfor %}
+</section>
+
+<section class="panel" id="codes">
+  <h2 class="section-title">바로 복붙하는 처방 코드 3종 <small>진단 결과로 자동 생성 · 복사/다운로드</small></h2>
+  <p class="muted">
+    ① AI 봇 허용 <strong>robots.txt</strong> 패치 · ② 브랜드 맞춤형 <strong>llms.txt</strong> · ③ <strong>Organization + FAQPage JSON-LD</strong>.
+    모두 ‘{{ r.entity.name }}’의 실제 진단값(도메인·차단된 크롤러·대표 질문·순위)으로 만들었습니다. 붙여넣기 전에 내용을 검토하세요.
+  </p>
+  <div class="code-cards">
+    {% for kind in ['robots', 'llms', 'jsonld'] %}
+    {% set c = codes[kind] %}
+    <article class="code-card severity-{{ 'high' if kind == 'robots' else ('medium' if kind == 'llms' else 'good') }}" id="code-{{ kind }}">
+      <div class="code-head">
+        <div class="code-title-wrap">
+          <span class="code-badge" aria-hidden="true">{{ c.badge }}</span>
+          <div>
+            <h3 class="code-title">{{ c.title }}</h3>
+            <span class="code-lang">{{ c.language }} · {{ c.filename }}</span>
+          </div>
+        </div>
+        <div class="code-actions">
+          <button type="button" class="btn-mini btn-copy" data-copy-target="code-body-{{ kind }}">복사</button>
+          <a class="btn-mini btn-download" href="{{ url_for('code_download', slug=r.entity.slug, kind=c.filename, download='1', cat=cat_key) }}">다운로드</a>
+        </div>
+      </div>
+      <p class="code-summary">{{ c.summary }}</p>
+      <pre class="code-block" id="code-body-{{ kind }}" tabindex="0" aria-label="{{ c.title }} 코드"><code>{{ c.code }}</code></pre>
+      <p class="credit">{{ c.note }} · <a href="{{ url_for('code_download', slug=r.entity.slug, kind=c.filename, cat=cat_key) }}" target="_blank" rel="noopener">원본 열기</a></p>
+    </article>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="panel" id="simulator">
+  <h2 class="section-title">Before → After 예상 점수 시뮬레이터 <small>고칠 항목을 체크하면 예상 점수가 올라갑니다</small></h2>
+  <div class="sim-grid">
+    <div class="sim-scores">
+      <div class="sim-boxes">
+        <div class="sim-box sim-before">
+          <span class="sim-tag">지금 (Before)</span>
+          <strong id="sim-before">{{ simulator.before }}</strong><small>/100</small>
+        </div>
+        <div class="sim-arrow" aria-hidden="true">→</div>
+        <div class="sim-box sim-after">
+          <span class="sim-tag">고친 뒤 예상 (After)</span>
+          <strong id="sim-after">{{ simulator.before }}</strong><small>/100</small>
+        </div>
+      </div>
+      <div class="sim-meter" role="img" aria-label="예상 점수 막대"><span id="sim-meter-fill" style="width: {{ simulator.before }}%"></span></div>
+      <p class="sim-grade-line">
+        <span class="sim-pill" id="sim-grade">등급 {{ simulator.grade_before.letter }} · {{ simulator.grade_before.label }}</span>
+        <span class="sim-delta" id="sim-delta">체크한 항목 없음 · <strong>+0.0점</strong></span>
+      </p>
+      <p class="muted small">
+        항목을 모두 고치면 최대 <strong>{{ simulator.max_after }}점</strong>까지 오를 것으로 예상됩니다.
+        이 점수는 GenRank.com API의 횟수(counts)로 계산한 AEO Clinic 자체 지표이며 실제 순위를 보장하지 않습니다.
+      </p>
+      <div class="sim-buttons">
+        <button type="button" class="btn-mini" id="sim-all">모두 체크</button>
+        <button type="button" class="btn-mini" id="sim-clear">초기화</button>
+      </div>
+    </div>
+    <div class="sim-fixes">
+      {% if simulator.fixes %}
+      <p class="muted small sim-hint">체크박스는 이 진단의 실제 감점 항목으로 자동 생성됐습니다. (점수 = 항목별 회복 기대치)</p>
+      {% for f in simulator.fixes %}
+      <label class="fix-item">
+        <input type="checkbox" name="fix" value="{{ f.id }}" data-gain="{{ f.gain }}">
+        <span class="fix-body">
+          <span class="fix-label">{{ f.label }} <span class="fix-tag">{{ f.tag }}</span> <span class="fix-gain">+{{ f.gain }}점</span></span>
+          <span class="fix-detail">{{ f.detail }}</span>
+        </span>
+      </label>
+      {% endfor %}
+      {% else %}
+      <p class="muted">모든 점검 항목을 이미 충족했습니다. 🎉</p>
+      {% endif %}
+    </div>
+  </div>
 </section>
 
 <section class="panel" id="surfaces">
@@ -305,6 +438,10 @@
   <p class="muted small">
     {% if r.run %}최신 에디션: {{ r.run.week_start }} 주 · 상태 {{ r.run.status }}{% if r.run.completed_at %} · 완료 {{ r.run.completed_at }}{% endif %}{% endif %}
     {% if r.meta.generated_at %} · 응답 생성 {{ r.meta.generated_at }}{% endif %}
+  </p>
+  <p class="muted small">
+    GenRank.com 지수는 매주 새 에디션으로 갱신됩니다. 이 페이지는 열 때마다 최신 데이터로 다시 계산되며,
+    <strong>‘이 진단 저장’</strong>을 누르면 <a href="{{ url_for('my_page') }}">내 진단 기록</a>에서 다음 주에 다시 열어 점수 변화를 확인할 수 있습니다.
   </p>
   <p class="credit">출처: <a href="{{ r.links.entity }}" target="_blank" rel="noopener">GenRank.com</a></p>
 </section>

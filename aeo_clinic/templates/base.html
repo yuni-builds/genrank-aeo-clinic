@@ -4,11 +4,42 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{% block title %}AEO Clinic — AI 추천 처방전{% endblock %}</title>
-  <meta name="description" content="{% block description %}브랜드명만 넣으면 6개 AI 서비스가 우리 브랜드를 어떻게 말하는지 진단하고, 오늘 할 일 3가지를 처방합니다. 출처: GenRank.com{% endblock %}">
+  <meta name="description" content="{% block description %}브랜드명만 넣으면 6개 AI 서비스가 우리 브랜드를 어떻게 말하는지 진단하고, AEO 종합 점수와 바로 붙여넣는 처방 코드 3종(robots.txt · llms.txt · JSON-LD)을 처방합니다. 출처: GenRank.com{% endblock %}">
+  <link rel="canonical" href="{% block canonical %}{{ request.base_url }}{% endblock %}">
+  <meta name="theme-color" content="#0c7a5b">
+  <meta name="robots" content="index, follow">
+
+  <meta property="og:type" content="website">
   <meta property="og:site_name" content="AEO Clinic">
-  <meta property="og:title" content="{% block og_title %}AEO Clinic — AI 추천 처방전{% endblock %}">
-  <meta property="og:description" content="{% block og_description %}6개 AI가 우리 브랜드를 얼마나·어떻게 말하는지 진단하고 오늘 할 일 3가지를 처방합니다. 출처: GenRank.com{% endblock %}">
+  <meta property="og:locale" content="ko_KR">
+  <meta property="og:title" content="{% block og_title %}{{ self.title() }}{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}{{ self.description() }}{% endblock %}">
+  <meta property="og:url" content="{{ request.base_url }}">
+  <meta property="og:image" content="{% block og_image %}{{ url_for('static', filename='og-image.png', _external=True) }}{% endblock %}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="AEO Clinic — AI 추천 처방전 · AEO 종합 점수 · 6개 AI 노출 차트 · 처방 코드 3종">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{ self.og_title() }}">
+  <meta name="twitter:description" content="{{ self.og_description() }}">
+  <meta name="twitter:image" content="{{ self.og_image() }}">
+
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebApplication",
+    "name": "AEO Clinic — AI 추천 처방전",
+    "url": "{{ request.url_root.rstrip('/') }}",
+    "applicationCategory": "BusinessApplication",
+    "operatingSystem": "Web",
+    "inLanguage": "ko",
+    "description": "GenRank.com API v2 데이터로 6개 AI 서비스의 브랜드 노출을 진단하고, AEO 종합 점수·핵심 차단 원인·처방 코드 3종(robots.txt, llms.txt, JSON-LD)·Before→After 시뮬레이터를 제공하는 웹앱입니다.",
+    "isBasedOn": "https://www.genrank.com/data/api"
+  }
+  </script>
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
 </head>
 <body>
   <header class="topbar">
@@ -19,6 +50,8 @@
     </a>
     <nav class="topnav" aria-label="주요 메뉴">
       <a href="{{ url_for('index') }}">새 진단</a>
+      <a href="{{ url_for('index') }}#showcase">진단 쇼케이스</a>
+      <a href="{{ url_for('my_page') }}">내 진단 기록</a>
       <a href="{{ genrank_home }}" target="_blank" rel="noopener">GenRank.com</a>
     </nav>
   </header>
@@ -33,7 +66,7 @@
     </p>
     <p class="footer-note">
       AEO Clinic은 GenRank.com 공개 API v2(한국 지수, <code>language=ko</code>) 데이터를 사용합니다.
-      화면의 비율(%)은 API가 제공한 횟수(언급·시도)로 이 서비스가 계산한 값이며 GenRank.com의 공식 지표가 아닙니다.
+      AEO 종합 점수와 화면의 비율(%)은 API가 제공한 횟수(언급·시도·인용)로 이 서비스가 계산한 값이며 GenRank.com의 공식 지표가 아닙니다.
     </p>
     <p class="footer-links">
       <a href="{{ genrank_docs }}" target="_blank" rel="noopener">API 문서</a>
@@ -43,6 +76,10 @@
       <a href="{{ genrank_sources }}" target="_blank" rel="noopener">AI가 인용한 출처</a>
       <span>·</span>
       <a href="{{ genrank_proposals }}" target="_blank" rel="noopener">질문 제안</a>
+      <span>·</span>
+      <a href="{{ url_for('llms_txt') }}">llms.txt</a>
+      <span>·</span>
+      <a href="{{ url_for('sitemap_xml') }}">sitemap.xml</a>
     </p>
   </footer>
 </body>

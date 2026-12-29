@@ -1,13 +1,14 @@
 {% extends "base.html" %}
 {% block title %}AEO Clinic — AI 추천 처방전 · AI 검색 노출 진단{% endblock %}
+{% block description %}브랜드명만 넣으면 6개 AI가 우리 브랜드를 어떻게 말하는지 GenRank.com 데이터로 진단하고, AEO 종합 점수(100점)·핵심 차단 원인 3가지·바로 복붙하는 처방 코드 3종(robots.txt · llms.txt · JSON-LD)을 처방합니다. 출처: GenRank.com{% endblock %}
 {% block content %}
-<section class="hero">
-  <p class="eyebrow">AI 검색 노출(AEO) 진단 · 처방</p>
+<section class="hero hero-tight">
+  <p class="eyebrow">AI 검색 노출(AEO) 진단 · 처방 · 출처: GenRank.com</p>
   <h1>AI는 우리 브랜드를<br>추천하고 있을까요?</h1>
   <p class="lede">
     브랜드명이나 도메인만 넣으면 6개 AI 서비스(ChatGPT · 네이버 AI 브리핑 · 네이버 AI탭 · Claude · Gemini · 구글 AI 개요)가
     우리 브랜드를 얼마나, 어떻게 말하는지 <strong>GenRank.com</strong> 데이터로 진단하고
-    <strong>오늘 할 일 3가지</strong>를 처방합니다.
+    <strong>AEO 종합 점수(100점)</strong>와 <strong>바로 붙여넣는 처방 코드 3종</strong>을 처방합니다.
   </p>
 
   <form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
@@ -28,18 +29,125 @@
   </div>
 </section>
 
-<section class="grid-3 how">
+{% if showcase %}
+{% set sc = showcase.score %}
+{% set rep = showcase.report %}
+<section class="showcase grade-{{ sc.grade.letter|lower }}" id="showcase" aria-labelledby="showcase-title">
+  <div class="showcase-top">
+    <div class="showcase-heading">
+      <p class="eyebrow showcase-eyebrow">
+        <span class="live-dot" aria-hidden="true"></span>
+        {% if showcase_live %}실시간 API 진단{% else %}실데이터 진단 쇼케이스{% endif %}
+        · {{ rep.meta.week_start }} 주 에디션 · 로그인·검색 없이 바로 보기
+      </p>
+      <h2 class="showcase-title" id="showcase-title">지금 화면에서 바로 보는 실제 AI 추천 처방전</h2>
+    </div>
+    <nav class="showcase-tabs" aria-label="다른 브랜드 진단으로 원클릭 전환">
+      {% for t in tabs %}
+      <a class="showcase-tab{% if t.active %} is-active{% endif %}" href="{{ url_for('index', demo=t.key) }}#showcase"{% if t.active %} aria-current="true"{% endif %}>
+        {{ t.label }}{% if t.total is not none %}<span class="tab-score">{{ t.total }}</span>{% endif %}
+      </a>
+      {% endfor %}
+    </nav>
+  </div>
+
+  {% if showcase_note %}<p class="warn-note">{{ showcase_note }}</p>{% endif %}
+
+  <div class="showcase-body">
+    <div class="showcase-score">
+      <div class="score-ring grade-{{ sc.grade.letter|lower }}" style="--p: {{ sc.total }}" role="img" aria-label="AEO 종합 점수 {{ sc.total }}점, 등급 {{ sc.grade.letter }}">
+        <div class="score-ring-inner">
+          <span class="score-num">{{ sc.total }}</span>
+          <span class="score-den">/ 100</span>
+        </div>
+      </div>
+      <p class="score-grade"><span class="grade-badge grade-{{ sc.grade.letter|lower }}">{{ sc.grade.letter }}</span> {{ sc.grade.label }}</p>
+      <p class="score-brand">
+        <strong>{{ rep.entity.name }}</strong>
+        {% if rep.primary_category %} · {{ rep.primary_category.name }} {{ rep.primary_category.rank }}위/{{ rep.primary_category.total }}개{% endif %}
+      </p>
+      <p class="score-line">
+        4주 언급 <strong>{{ rep.score.mentions_4w|num }}/{{ rep.score.trials_4w|num }}회</strong>
+        {% if rep.score.inclusion_rate_4w is not none %} · 언급률 {{ rep.score.inclusion_rate_4w|pct }}{% endif %}
+      </p>
+      <ul class="score-parts" aria-label="AEO 점수 구성">
+        {% for p in sc.parts %}
+        <li>
+          <span class="part-name">{{ p.title }}</span>
+          <span class="part-bar" role="img" aria-label="{{ p.title }} {{ p.points }} / {{ p.max|int }}"><span style="width: {{ (p.points / p.max * 100)|round(1) }}%"></span></span>
+          <span class="part-num">{{ p.points }}<small>/{{ p.max|int }}</small></span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="showcase-engines">
+      <h3 class="showcase-h3">AI 엔진별 노출률 <small>최근 4주 언급/시도</small></h3>
+      {% if rep.surfaces %}
+      <div class="surfaces">
+        {% for s in rep.surfaces %}
+        <div class="surface-row">
+          <div class="surface-name">{{ s.name }}</div>
+          <div class="bar" role="img" aria-label="{{ s.name }} {{ s.mentions }} of {{ s.trials }}"><span style="width: {{ (s.ratio or 0) * 100 }}%"></span></div>
+          <div class="surface-num"><strong>{{ s.mentions|num }}</strong>/{{ s.trials|num }} <span class="muted">{{ s.ratio|pct }}</span></div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p class="muted">6개 AI 성적표가 없습니다.</p>
+      {% endif %}
+      <p class="showcase-more">
+        AI가 인용한 1위 출처: <strong>{{ rep.sources[0].domain if rep.sources else '—' }}</strong>
+        {% if rep.sources %} ({{ rep.sources[0].answers|num }}회){% endif %}
+        · 함께 언급되는 브랜드: <strong>{{ rep.rivals[0].name if rep.rivals else '—' }}</strong>
+      </p>
+    </div>
+
+    <div class="showcase-blockers">
+      <h3 class="showcase-h3">핵심 차단 원인 3가지</h3>
+      <ol class="blocker-list">
+        {% for b in showcase.blockers %}
+        <li class="blocker severity-{{ b.severity }}">
+          <span class="blocker-num">{{ loop.index }}</span>
+          <div class="blocker-body">
+            <p class="blocker-title">{{ b.title }}</p>
+            <p class="blocker-detail">{{ b.detail }}</p>
+            {% if b.gain_hint %}<span class="blocker-gain">회복 가능 {{ b.gain_hint }}</span>{% endif %}
+          </div>
+        </li>
+        {% endfor %}
+      </ol>
+    </div>
+  </div>
+
+  <div class="showcase-cta">
+    <a class="button" href="{{ url_for('report', slug=rep.entity.slug) }}">‘{{ rep.entity.name }}’ 전체 진단서 보기 →</a>
+    <a class="textlink" href="{{ url_for('report', slug=rep.entity.slug) }}#codes">처방 코드 3종 받기</a>
+    <a class="textlink" href="{{ url_for('report', slug=rep.entity.slug) }}#simulator">Before → After 점수 시뮬레이터</a>
+  </div>
+  <p class="credit">
+    실제 GenRank.com API v2 응답으로 생성한 진단서입니다
+    ({% if rep.meta.generated_at %}데이터 생성 {{ rep.meta.generated_at[:16]|replace('T', ' ') }} UTC · {% endif %}{{ rep.meta.week_start }} 주 에디션 · 방법론 v{{ rep.meta.methodology_version }}).
+    {% if not showcase_live %}<a href="{{ url_for('index', demo=showcase.brand.key, live=1) }}#showcase">실시간으로 다시 진단 ↻</a> · {% endif %}
+    출처: <a href="{{ genrank_home }}" target="_blank" rel="noopener">GenRank.com</a>
+  </p>
+</section>
+{% elif showcase_note %}
+<section class="note-card"><p>{{ showcase_note }}</p></section>
+{% endif %}
+
+<section class="grid-3 how" aria-label="사용 방법">
   <article class="mini-card">
     <h2><span>1</span> 브랜드 찾기</h2>
     <p>GenRank.com 지수에서 우리 브랜드와 카테고리를 찾습니다. 아직 지수에 없으면 “AI가 아직 이 브랜드를 모릅니다” 카드와 가까운 카테고리를 보여 줍니다.</p>
   </article>
   <article class="mini-card">
-    <h2><span>2</span> 진단</h2>
-    <p>6개 AI 성적표(언급/시도), 4주 순위 추이, 함께 언급되는 경쟁 브랜드, AI가 인용한 출처, 내 사이트의 AI 크롤링 접근성을 한 장에 정리합니다.</p>
+    <h2><span>2</span> 100점 AEO 진단</h2>
+    <p>AEO 종합 점수(노출 35 · 엔진 커버리지 15 · 인용 25 · 사이트 접근성 25), 6개 AI 성적표, 4주 추이, 경쟁 구도, 인용 출처, 핵심 차단 원인 3가지를 한 장에 정리합니다.</p>
   </article>
   <article class="mini-card">
-    <h2><span>3</span> 처방 카드 3장</h2>
-    <p>① AI 크롤러 허용 → ② 인용되는 페이지 보강 → ③ 약한 AI를 노리는 질문형 콘텐츠. 숫자 근거와 함께 오늘 할 일을 제시합니다.</p>
+    <h2><span>3</span> 바로 적용하는 처방</h2>
+    <p>① robots.txt 패치 ② llms.txt ③ Organization+FAQPage JSON-LD를 자동 생성해 복사·다운로드하고, 체크박스로 <strong>Before → After 예상 점수</strong>를 시뮬레이션합니다.</p>
   </article>
 </section>
 
@@ -47,9 +155,10 @@
   <h2>이 데이터는 어디서 오나요?</h2>
   <p>
     모든 숫자는 <a href="{{ genrank_home }}" target="_blank" rel="noopener">GenRank.com</a>의 공개 API v2
-    (<code>language=ko</code> 한국 지수)에서 실시간으로 읽습니다. GenRank.com은 ChatGPT·네이버 AI 브리핑·네이버 AI탭·Claude·Gemini·구글 AI 개요에
+    (<code>language=ko</code> 한국 지수)에서 읽습니다. GenRank.com은 ChatGPT·네이버 AI 브리핑·네이버 AI탭·Claude·Gemini·구글 AI 개요에
     매주 질문을 던져 답변에 나온 브랜드를 순위로 공개하는 서비스입니다.
     각 숫자 카드에는 해당 GenRank.com 페이지로 가는 링크와 <strong>출처: GenRank.com</strong> 표기가 붙습니다.
+    AEO 종합 점수는 API가 제공한 횟수(언급·시도·인용)로 AEO Clinic이 계산한 자체 지표입니다.
   </p>
 </section>
 {% endblock %}
