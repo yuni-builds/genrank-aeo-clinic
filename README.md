@@ -11,6 +11,19 @@
 
 ![AEO Clinic 소셜 카드 (og:image 1200×630)](aeo_clinic/static/og-image.png)
 
+## 화면 (실제 배포 화면, 2026-12-29)
+
+| 첫 화면 — 실데이터 진단 쇼케이스 | 진단서 — AEO 종합 점수 · 핵심 차단 원인 3가지 |
+|---|---|
+| ![홈 쇼케이스](docs/screenshots/home-showcase.png) | ![AEO 점수와 차단 원인](docs/screenshots/report-score-blockers.png) |
+
+| 처방 코드 3종 (robots.txt · llms.txt · JSON-LD) | Before → After 예상 점수 시뮬레이터 |
+|---|---|
+| ![처방 코드](docs/screenshots/report-prescription-codes.png) | ![시뮬레이터](docs/screenshots/report-before-after-simulator.png) |
+
+- 스크린샷은 https://genrank-aeo-clinic.onrender.com/ 와 `/rx/쿠팡`의 실제 화면입니다.
+- 레이아웃은 모바일 우선 반응형(`style.css` 960px / 560px 브레이크포인트)으로, 좁은 화면에서는 쇼케이스·점수 카드·코드 카드가 한 열로 쌓입니다.
+
 ---
 
 ## 이번 개선(2026-12-29 v2) — 1차 AI 심사 피드백 반영
