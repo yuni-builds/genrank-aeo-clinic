@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block title %}AEO Clinic — AI 추천 처방전 · AI 검색 노출 진단{% endblock %}
+{% block content %}
+<section class="hero">
+  <p class="eyebrow">AI 검색 노출(AEO) 진단 · 처방</p>
+  <h1>AI는 우리 브랜드를<br>추천하고 있을까요?</h1>
+  <p class="lede">
+    브랜드명이나 도메인만 넣으면 6개 AI 서비스(ChatGPT · 네이버 AI 브리핑 · 네이버 AI탭 · Claude · Gemini · 구글 AI 개요)가
+    우리 브랜드를 얼마나, 어떻게 말하는지 <strong>GenRank.com</strong> 데이터로 진단하고
+    <strong>오늘 할 일 3가지</strong>를 처방합니다.
+  </p>
+
+  <form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
+    <label class="sr-only" for="q">브랜드명 또는 도메인</label>
+    <input id="q" name="q" type="search" value="{{ q }}" placeholder="브랜드명 또는 도메인 (예: 쿠팡, example.com)" autocomplete="off" required minlength="2">
+    <button type="submit">무료 진단</button>
+  </form>
+
+  {% if error %}
+  <p class="form-error" role="alert">{{ error }}</p>
+  {% endif %}
+
+  <div class="samples">
+    <span>예시:</span>
+    {% for s in samples %}
+    <a class="chip" href="{{ url_for('search', q=s) }}">{{ s }}</a>
+    {% endfor %}
+  </div>
+</section>
+
+<section class="grid-3 how">
+  <article class="mini-card">
+    <h2><span>1</span> 브랜드 찾기</h2>
+    <p>GenRank.com 지수에서 우리 브랜드와 카테고리를 찾습니다. 아직 지수에 없으면 “AI가 아직 이 브랜드를 모릅니다” 카드와 가까운 카테고리를 보여 줍니다.</p>
+  </article>
+  <article class="mini-card">
+    <h2><span>2</span> 진단</h2>
+    <p>6개 AI 성적표(언급/시도), 4주 순위 추이, 함께 언급되는 경쟁 브랜드, AI가 인용한 출처, 내 사이트의 AI 크롤링 접근성을 한 장에 정리합니다.</p>
+  </article>
+  <article class="mini-card">
+    <h2><span>3</span> 처방 카드 3장</h2>
+    <p>① AI 크롤러 허용 → ② 인용되는 페이지 보강 → ③ 약한 AI를 노리는 질문형 콘텐츠. 숫자 근거와 함께 오늘 할 일을 제시합니다.</p>
+  </article>
+</section>
+
+<section class="note-card">
+  <h2>이 데이터는 어디서 오나요?</h2>
+  <p>
+    모든 숫자는 <a href="{{ genrank_home }}" target="_blank" rel="noopener">GenRank.com</a>의 공개 API v2
+    (<code>language=ko</code> 한국 지수)에서 실시간으로 읽습니다. GenRank.com은 ChatGPT·네이버 AI 브리핑·네이버 AI탭·Claude·Gemini·구글 AI 개요에
+    매주 질문을 던져 답변에 나온 브랜드를 순위로 공개하는 서비스입니다.
+    각 숫자 카드에는 해당 GenRank.com 페이지로 가는 링크와 <strong>출처: GenRank.com</strong> 표기가 붙습니다.
+  </p>
+</section>
+{% endblock %}

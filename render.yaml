@@ -1,0 +1,14 @@
+services:
+  - type: web
+    name: genrank-aeo-clinic
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn -w 2 -b 0.0.0.0:$PORT 'aeo_clinic.app:create_app()'
+    envVars:
+      - key: GENRANK_API_KEY
+        sync: false
+      - key: FLASK_SECRET_KEY
+        generateValue: true
+      - key: AEO_CACHE_DIR
+        value: /tmp/aeo-cache

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}AEO Clinic — AI 추천 처방전{% endblock %}</title>
+  <meta name="description" content="{% block description %}브랜드명만 넣으면 6개 AI 서비스가 우리 브랜드를 어떻게 말하는지 진단하고, 오늘 할 일 3가지를 처방합니다. 출처: GenRank.com{% endblock %}">
+  <meta property="og:site_name" content="AEO Clinic">
+  <meta property="og:title" content="{% block og_title %}AEO Clinic — AI 추천 처방전{% endblock %}">
+  <meta property="og:description" content="{% block og_description %}6개 AI가 우리 브랜드를 얼마나·어떻게 말하는지 진단하고 오늘 할 일 3가지를 처방합니다. 출처: GenRank.com{% endblock %}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="brand-mark" aria-hidden="true">✚</span>
+      <span class="brand-name">AEO Clinic</span>
+      <span class="brand-sub">AI 추천 처방전</span>
+    </a>
+    <nav class="topnav" aria-label="주요 메뉴">
+      <a href="{{ url_for('index') }}">새 진단</a>
+      <a href="{{ genrank_home }}" target="_blank" rel="noopener">GenRank.com</a>
+    </nav>
+  </header>
+
+  <main class="page">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <p class="footer-credit">
+      <a href="{{ genrank_home }}" target="_blank" rel="noopener">출처: GenRank.com</a>
+    </p>
+    <p class="footer-note">
+      AEO Clinic은 GenRank.com 공개 API v2(한국 지수, <code>language=ko</code>) 데이터를 사용합니다.
+      화면의 비율(%)은 API가 제공한 횟수(언급·시도)로 이 서비스가 계산한 값이며 GenRank.com의 공식 지표가 아닙니다.
+    </p>
+    <p class="footer-links">
+      <a href="{{ genrank_docs }}" target="_blank" rel="noopener">API 문서</a>
+      <span>·</span>
+      <a href="{{ genrank_methodology }}" target="_blank" rel="noopener">방법론</a>
+      <span>·</span>
+      <a href="{{ genrank_sources }}" target="_blank" rel="noopener">AI가 인용한 출처</a>
+      <span>·</span>
+      <a href="{{ genrank_proposals }}" target="_blank" rel="noopener">질문 제안</a>
+    </p>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+{% block title %}{{ r.entity.name }} — AI 추천 처방전 · AEO Clinic{% endblock %}
+{% block description %}GenRank.com 데이터로 진단한 ‘{{ r.entity.name }}’의 6개 AI 성적표, 4주 추이, 인용 출처, AI 접근성과 오늘 할 일 3가지. 출처: GenRank.com{% endblock %}
+
+{% block content %}
+<section class="report-hero">
+  <p class="eyebrow">진단 결과{% if r.meta.week_start %} · {{ r.meta.week_start }} 주 에디션{% endif %}{% if r.meta.methodology_version %} · 방법론 v{{ r.meta.methodology_version }}{% endif %}</p>
+  <h1>
+    {{ r.entity.name }}
+    {% if r.entity.type %}<span class="pill">{{ r.entity.type }}</span>{% endif %}
+  </h1>
+  <p class="lede">
+    {% if r.primary_category %}
+      ‘{{ r.primary_category.name }}’ 카테고리 <strong>{{ r.primary_category.rank }}위</strong> / {{ r.primary_category.total }}개 브랜드 ·
+    {% endif %}
+    최근 4주 언급 <strong>{{ r.score.mentions_4w|num }}/{{ r.score.trials_4w|num }}회</strong>
+    {% if r.score.inclusion_rate_4w is not none %} · 언급률 {{ r.score.inclusion_rate_4w|pct }}{% endif %}
+  </p>
+  <p class="hero-links">
+    <a href="{{ r.links.entity }}" target="_blank" rel="noopener">GenRank.com에서 ‘{{ r.entity.name }}’ 보기 →</a>
+    <a href="{{ r.links.category }}" target="_blank" rel="noopener">카테고리 페이지 →</a>
+    <a href="{{ url_for('report_json', slug=r.entity.slug) }}">JSON</a>
+  </p>
+  {% if r.partial %}
+  <p class="warn-note">일부 항목을 이번에 읽지 못했습니다: {{ r.partial|join(', ') }} — 나머지 숫자는 정상입니다.</p>
+  {% endif %}
+</section>
+
+<section class="stat-row" aria-label="핵심 지표">
+  <div class="stat">
+    <span class="stat-label">4주 언급</span>
+    <span class="stat-value">{{ r.score.mentions_4w|num }}<small>/{{ r.score.trials_4w|num }}</small></span>
+    <span class="stat-sub">답변에 이름이 나온 횟수 / 시도</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">4주 언급률</span>
+    <span class="stat-value">{{ r.score.inclusion_rate_4w|pct }}</span>
+    <span class="stat-sub">언급÷시도 (계산값)</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">측정 질문</span>
+    <span class="stat-value">{{ r.score.questions|num }}</span>
+    <span class="stat-sub">이 브랜드를 평가한 질문 수</span>
+  </div>
+  <div class="stat">
+    <span class="stat-label">최고 카테고리 순위</span>
+    <span class="stat-value">{% if r.primary_category %}{{ r.primary_category.rank }}<small>위</small>{% else %}—{% endif %}</span>
+    <span class="stat-sub">{% if r.primary_category %}{{ r.primary_category.name }} / {{ r.primary_category.total }}개{% else %}순위 없음{% endif %}</span>
+  </div>
+</section>
+<p class="credit">출처: <a href="{{ r.links.entity }}" target="_blank" rel="noopener">GenRank.com</a> · GenRank API v2 ({{ r.meta.api_version or 'v2' }}, language={{ r.meta.language or 'ko' }}){% if r.window.from_week %} · {{ r.window.from_week }} ~ {{ r.window.to_week }} 4주 창{% endif %}</p>
+
+<section class="rx-section" id="prescriptions">
+  <h2 class="section-title">오늘 할 일 3가지 <small>처방 카드</small></h2>
+  {% for c in cards %}
+  <article class="rx-card severity-{{ c.severity }}" id="rx-{{ c.key }}">
+    <div class="rx-head">
+      <span class="rx-tag">{{ c.tag }}</span>
+      <span class="rx-when">{{ c.severity_label }}</span>
+    </div>
+    <h3 class="rx-title">{{ c.title }}</h3>
+    <p class="rx-summary">{{ c.summary }}</p>
+    <p class="rx-why">{{ c.why }}</p>
+    <div class="rx-body">
+      <div>
+        <h4>근거</h4>
+        <ul class="rx-evidence">
+          {% for e in c.evidence %}<li>{{ e }}</li>{% endfor %}
+        </ul>
+      </div>
+      <div>
+        <h4>할 일</h4>
+        <ol class="rx-actions">
+          {% for a in c.actions %}<li>{{ a }}</li>{% endfor %}
+        </ol>
+      </div>
+    </div>
+    <p class="rx-link">
+      <a href="{{ c.link.url }}" target="_blank" rel="noopener">{{ c.link.label }} →</a>
+      {% if c.entity_link %}<a href="{{ c.entity_link.url }}" target="_blank" rel="noopener">{{ c.entity_link.label }} →</a>{% endif %}
+      <span class="credit-inline">출처: GenRank.com</span>
+    </p>
+  </article>
+  {% endfor %}
+</section>
+
+<section class="panel" id="surfaces">
+  <h2 class="section-title">6개 AI 성적표 <small>최근 4주 · 언급/시도 · 많은 순</small></h2>
+  {% if r.surfaces %}
+  <div class="surfaces">
+    {% for s in r.surfaces %}
+    <div class="surface-row">
+      <div class="surface-name">{{ s.name }}{% if s.role == 'observed' %} <span class="pill pill-light">관찰</span>{% endif %}</div>
+      <div class="bar" role="img" aria-label="{{ s.name }} {{ s.mentions }} of {{ s.trials }}">
+        <span style="width: {{ (s.ratio or 0) * 100 }}%"></span>
+      </div>
+      <div class="surface-num">
+        <strong>{{ s.mentions|num }}</strong>/{{ s.trials|num }}
+        <span class="muted">{{ s.ratio|pct }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">성적표를 불러오지 못했습니다.</p>
+  {% endif %}
+
+  {% if r.matrix_rows %}
+  <h3 class="sub-title">같은 카테고리 상위 브랜드와 비교{% if r.primary_category %} — {{ r.primary_category.name }}{% endif %}</h3>
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>순위</th>
+          <th>브랜드</th>
+          {% for s in r.surfaces %}<th>{{ s.name }}</th>{% endfor %}
+          <th>합계</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in r.matrix_rows %}
+        <tr class="{% if row.is_entity %}is-entity{% endif %}">
+          <td>{{ row.rank if row.rank is not none else '—' }}</td>
+          <td>
+            {% if row.is_entity %}<strong>{{ row.name }}</strong> <span class="pill">우리</span>
+            {% else %}<a href="{{ url_for('report', slug=row.slug) }}">{{ row.name }}</a>{% endif %}
+          </td>
+          {% for cell in row.cells %}
+          <td>{{ cell.mentions|num }}/{{ cell.trials|num }}</td>
+          {% endfor %}
+          <td>{{ row.total_mentions|num }}/{{ row.total_trials|num }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% endif %}
+
+  {% if r.categories|length > 1 %}
+  <p class="cat-switch">
+    <span>다른 카테고리로 진단:</span>
+    {% for c in r.categories[:8] %}
+      {% if c.key == r.primary_category.key %}
+        <span class="chip chip-current">{{ c.name }} {{ c.rank }}위</span>
+      {% else %}
+        <a class="chip" href="{{ url_for('report', slug=r.entity.slug, cat=c.key) }}">{{ c.name }} {{ c.rank }}위</a>
+      {% endif %}
+    {% endfor %}
+  </p>
+  {% endif %}
+  <p class="credit">출처: <a href="{{ r.links.category }}" target="_blank" rel="noopener">GenRank.com</a> · <code>/categories/{{ r.primary_category.key if r.primary_category else '—' }}/matrix</code></p>
+</section>
+
+<section class="panel" id="trend">
+  <h2 class="section-title">4주 추이 {% if r.primary_category %}<small>{{ r.primary_category.name }} 순위</small>{% endif %}</h2>
+  {% if r.trend.points %}
+  <div class="trend-row">
+    {% for p in r.trend.points %}
+    <div class="trend-cell">
+      <span class="trend-week">{{ p.week_start }}</span>
+      <span class="trend-rank">#{{ p.rank if p.rank is not none else '—' }}</span>
+      {% if p.total %}<span class="trend-total">/ {{ p.total }}개</span>{% endif %}
+    </div>
+    {% endfor %}
+    {% if r.trend.delta is not none %}
+    <div class="trend-delta {% if r.trend.delta > 0 %}up{% elif r.trend.delta < 0 %}down{% endif %}">
+      {% if r.trend.delta > 0 %}▲ {{ r.trend.delta }} 상승{% elif r.trend.delta < 0 %}▼ {{ -r.trend.delta }} 하락{% else %}변동 없음{% endif %}
+    </div>
+    {% endif %}
+  </div>
+  {% else %}
+  <p class="muted">보관된 4주 추이가 없습니다 (새로 진입한 브랜드일 수 있습니다).</p>
+  {% endif %}
+  <p class="credit">출처: <a href="{{ r.links.category }}" target="_blank" rel="noopener">GenRank.com</a> · <code>/categories/{{ r.primary_category.key if r.primary_category else '—' }}/history</code></p>
+</section>
+
+<section class="panel" id="rivals">
+  <h2 class="section-title">경쟁 구도 <small>함께 언급되는 브랜드</small></h2>
+  {% if r.rivals %}
+  <ol class="rival-list">
+    {% for c in r.rivals %}
+    <li>
+      <a href="{{ url_for('report', slug=c.slug) }}">{{ c.name }}</a>
+      <span class="rival-stat">같은 답변 {{ c.answers|num }}회{% if c.questions is not none %} · 질문 {{ c.questions }}개{% endif %}{% if c.surfaces is not none %} · AI {{ c.surfaces }}곳{% endif %}</span>
+    </li>
+    {% endfor %}
+  </ol>
+  {% else %}
+  <p class="muted">함께 언급된 브랜드가 아직 없습니다.</p>
+  {% endif %}
+  <p class="credit">출처: <a href="{{ r.links.category }}" target="_blank" rel="noopener">GenRank.com</a> · <code>/categories/{{ r.primary_category.key if r.primary_category else '—' }}/graph</code></p>
+</section>
+
+<section class="panel" id="sources">
+  <h2 class="section-title">AI가 인용한 출처 <small>‘{{ r.entity.name }}’ 관련 답변에서</small></h2>
+  {% if r.sources %}
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead><tr><th>도메인</th><th>유형</th><th>인용 답변</th><th>질문</th><th>AI</th></tr></thead>
+      <tbody>
+        {% for s in r.sources[:10] %}
+        <tr>
+          <td><strong>{{ s.domain }}</strong></td>
+          <td>{{ s.type or '—' }}</td>
+          <td>{{ s.answers|num }}회</td>
+          <td>{{ s.questions|num if s.questions is not none else '—' }}</td>
+          <td>{{ s.surfaces if s.surfaces is not none else '—' }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">집계된 인용 출처가 없습니다.</p>
+  {% endif %}
+  <p class="credit">출처: <a href="{{ r.links.sources }}" target="_blank" rel="noopener">GenRank.com</a></p>
+</section>
+
+<section class="panel" id="site">
+  <h2 class="section-title">내 사이트 AI 접근성 <small>GenRankBot이 읽은 홈페이지 상태</small></h2>
+  {% set sa = r.site_audit %}
+  {% if not sa.present %}
+    <p class="muted">GenRank.com에 이 브랜드의 웹사이트가 등록되어 있지 않습니다. (entity.site = null)</p>
+  {% else %}
+    <p class="site-host">
+      <strong>{{ sa.host }}</strong>
+      {% if sa.website %}<span class="muted"> · {{ sa.website }}</span>{% endif %}
+    </p>
+    {% if sa.has_reading %}
+    <div class="site-grid">
+      <div class="site-item"><span>홈페이지 응답</span><strong>{{ sa.status }}</strong></div>
+      <div class="site-item"><span>HTTPS</span><strong>{{ '예' if sa.https else '아니오' }}</strong></div>
+      <div class="site-item"><span>robots.txt</span><strong>{{ sa.robots }}</strong></div>
+      <div class="site-item"><span>sitemap.xml</span><strong>{{ '있음' if sa.sitemap else '없음' }}</strong></div>
+      <div class="site-item"><span>llms.txt</span><strong>{{ '있음' if sa.llms_txt else '없음' }}</strong></div>
+      <div class="site-item"><span>자사 사이트 인용 답변</span><strong>{{ sa.cited_answers|num }}회</strong></div>
+    </div>
+    <p class="muted small">GenRankBot 마지막 읽은 시각: {{ sa.read_at or '—' }}</p>
+
+    {% if sa.crawler_rows %}
+    <h3 class="sub-title">크롤러별 허용 상태</h3>
+    <ul class="crawler-chips">
+      {% for c in sa.crawler_rows %}
+      <li class="crawler state-{{ c.state }}{% if c.is_ai %} is-ai{% endif %}">
+        <span class="crawler-name">{{ c.label }}</span>
+        <span class="crawler-state">{{ c.state }}</span>
+      </li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+
+    {% if sa.links %}
+    <h3 class="sub-title">외부 링크 (Common Crawl 웹 그래프, {{ sa.links.release }} )</h3>
+    <p>연결 도메인 <strong>{{ sa.links.linking_domains|num }}</strong>개 · PageRank 순위 {{ sa.links.rank_pagerank|num }}/{{ sa.links.rank_of|num }}</p>
+    {% if sa.links.top %}
+    <p class="muted small">잘 연결된 도메인: {% for t in sa.links.top[:5] %}{{ t.domain }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+    {% endif %}
+    {% endif %}
+
+    {% if sa.cited_pages %}
+    <h3 class="sub-title">AI 답변이 인용한 페이지 중 우리 사이트로 링크한 페이지 ({{ sa.cited_pages.week }} 주)</h3>
+    <p>페이지 <strong>{{ sa.cited_pages.pages|num }}</strong>개 · 광고·nofollow 표시 {{ sa.cited_pages.marked|num }}개</p>
+    {% if sa.cited_pages.list %}
+    <ul class="cited-pages">
+      {% for p in sa.cited_pages.list[:5] %}
+      <li><a href="{{ p.url }}" target="_blank" rel="noopener nofollow">{{ p.url }}</a> <span class="muted">인용 {{ p.answers }}회 · 링크 {{ p.links }}개</span></li>
+      {% endfor %}
+    </ul>
+    {% endif %}
+    {% endif %}
+    {% else %}
+    <p class="muted">아직 사이트를 읽지 않았습니다 (reading = null). GenRankBot은 월 1회 정도 사이트를 읽습니다.</p>
+    {% endif %}
+  {% endif %}
+  <p class="credit">출처: <a href="{{ r.links.entity }}" target="_blank" rel="noopener">GenRank.com</a> · <code>entity.site</code></p>
+</section>
+
+{% if r.questions %}
+<section class="panel" id="questions">
+  <h2 class="section-title">대표 질문 Top {{ r.questions|length }} <small>4주 포함률 순</small></h2>
+  <ol class="question-list">
+    {% for q in r.questions %}
+    <li>
+      <span class="q-text">{{ q.text }}</span>
+      <span class="q-meta">
+        포함률 {{ q.inclusion_rate_4w|pct }}
+        {% if q.mean_rank is not none %} · 평균 {{ '%.1f'|format(q.mean_rank) }}위{% endif %}
+        {% if q.status == 'retired' %} · 종료된 질문{% endif %}
+      </span>
+    </li>
+    {% endfor %}
+  </ol>
+  <p class="credit">출처: <a href="{{ r.links.entity }}" target="_blank" rel="noopener">GenRank.com</a> · <code>/entities/{{ r.entity.slug }}/overview</code></p>
+</section>
+{% endif %}
+
+<section class="panel" id="more">
+  <h2 class="section-title">GenRank.com에서 더 보기</h2>
+  <ul class="more-links">
+    <li><a href="{{ r.links.entity }}" target="_blank" rel="noopener">‘{{ r.entity.name }}’ 브랜드 페이지</a></li>
+    {% if r.primary_category %}<li><a href="{{ r.links.category }}" target="_blank" rel="noopener">‘{{ r.primary_category.name }}’ 카테고리 순위</a></li>{% endif %}
+    <li><a href="{{ r.links.sources }}" target="_blank" rel="noopener">AI가 인용한 출처 전체</a></li>
+    <li><a href="{{ r.links.docs }}" target="_blank" rel="noopener">GenRank API v2 문서</a></li>
+  </ul>
+  <p class="muted small">
+    {% if r.run %}최신 에디션: {{ r.run.week_start }} 주 · 상태 {{ r.run.status }}{% if r.run.completed_at %} · 완료 {{ r.run.completed_at }}{% endif %}{% endif %}
+    {% if r.meta.generated_at %} · 응답 생성 {{ r.meta.generated_at }}{% endif %}
+  </p>
+  <p class="credit">출처: <a href="{{ r.links.entity }}" target="_blank" rel="noopener">GenRank.com</a></p>
+</section>
+{% endblock %}

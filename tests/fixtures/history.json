@@ -1,0 +1,102 @@
+{
+ "meta": {
+  "api_version": "v2",
+  "language": "ko",
+  "scope": "national",
+  "region_id": null,
+  "methodology_version": "7.3",
+  "week_start": "2026-12-27",
+  "measured_at": "2026-12-29T03:00:00Z",
+  "generated_at": "2026-12-29T06:30:00Z"
+ },
+ "category": {
+  "key": "places-cafes",
+  "name_ko": "카페 및 베이커리",
+  "name_en": "Cafes & Bakeries",
+  "name_ja": null,
+  "level": 2,
+  "geo_mode": "country"
+ },
+ "weeks": [
+  {
+   "week_start": "2026-12-06",
+   "methodology_version": "7.2"
+  },
+  {
+   "week_start": "2026-12-13",
+   "methodology_version": "7.2"
+  },
+  {
+   "week_start": "2026-12-20",
+   "methodology_version": "7.3"
+  },
+  {
+   "week_start": "2026-12-27",
+   "methodology_version": "7.3"
+  }
+ ],
+ "entities": [
+  {
+   "id": "ent-2",
+   "slug": "moka-house",
+   "name": "모카하우스",
+   "current_rank": 1
+  },
+  {
+   "id": "6f1c2a10-aaaa-4bbb-8ccc-000000000001",
+   "slug": "testcoffee",
+   "name": "테스트커피",
+   "current_rank": 4
+  }
+ ],
+ "points": [
+  {
+   "week_start": "2026-12-06",
+   "entity_id": "ent-2",
+   "rank": 1,
+   "score": 410.2
+  },
+  {
+   "week_start": "2026-12-13",
+   "entity_id": "ent-2",
+   "rank": 1,
+   "score": 415.0
+  },
+  {
+   "week_start": "2026-12-20",
+   "entity_id": "ent-2",
+   "rank": 1,
+   "score": 420.1
+  },
+  {
+   "week_start": "2026-12-27",
+   "entity_id": "ent-2",
+   "rank": 1,
+   "score": 431.8
+  },
+  {
+   "week_start": "2026-12-06",
+   "entity_id": "6f1c2a10-aaaa-4bbb-8ccc-000000000001",
+   "rank": 7,
+   "score": 240.0
+  },
+  {
+   "week_start": "2026-12-13",
+   "entity_id": "6f1c2a10-aaaa-4bbb-8ccc-000000000001",
+   "rank": 6,
+   "score": 265.5
+  },
+  {
+   "week_start": "2026-12-20",
+   "entity_id": "6f1c2a10-aaaa-4bbb-8ccc-000000000001",
+   "rank": 5,
+   "score": 290.9
+  },
+  {
+   "week_start": "2026-12-27",
+   "entity_id": "6f1c2a10-aaaa-4bbb-8ccc-000000000001",
+   "rank": 4,
+   "score": 318.4
+  }
+ ]
+}

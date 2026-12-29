@@ -1,0 +1,75 @@
+{
+ "meta": {
+  "api_version": "v2",
+  "language": "ko",
+  "scope": "national",
+  "region_id": null,
+  "methodology_version": "7.3",
+  "week_start": "2026-12-27",
+  "measured_at": "2026-12-29T03:00:00Z",
+  "generated_at": "2026-12-29T06:30:00Z"
+ },
+ "total": 2,
+ "categories": [
+  {
+   "key": "places-cafes",
+   "name_ko": "카페 및 베이커리",
+   "name_en": "Cafes & Bakeries",
+   "name_ja": null,
+   "level": 2,
+   "geo_mode": "country",
+   "parent_key": "places",
+   "questions": 8,
+   "regional_questions": 40,
+   "brands": 120,
+   "leaders": [
+    {
+     "id": "ent-2",
+     "slug": "moka-house",
+     "name": "모카하우스",
+     "score": 431.8
+    },
+    {
+     "id": "ent-3",
+     "slug": "brewlab",
+     "name": "브루랩",
+     "score": 390.1
+    },
+    {
+     "id": "ent-5",
+     "slug": "roastery-han",
+     "name": "로스터리한",
+     "score": 320.0
+    }
+   ],
+   "match": {
+    "kind": "question",
+    "score": 0.8
+   }
+  },
+  {
+   "key": "places-dining",
+   "name_ko": "식당",
+   "name_en": "Dining",
+   "name_ja": null,
+   "level": 2,
+   "geo_mode": "country",
+   "parent_key": "places",
+   "questions": 21,
+   "regional_questions": 70,
+   "brands": 210,
+   "leaders": [
+    {
+     "id": "e9",
+     "slug": "dining-a",
+     "name": "식당A",
+     "score": 500.0
+    }
+   ],
+   "match": {
+    "kind": "question",
+    "score": 0.4
+   }
+  }
+ ]
+}

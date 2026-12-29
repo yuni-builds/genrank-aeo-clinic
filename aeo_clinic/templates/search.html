@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block title %}‘{{ q }}’ 검색 결과 — AEO Clinic{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <p class="eyebrow">검색 결과 {{ entities|length }}개</p>
+  <h1>‘{{ q }}’의 진단 대상을 골라 주세요</h1>
+  <p class="lede">이름이 비슷한 브랜드가 여러 개 있습니다. 회사·상품 중 진단할 브랜드를 선택하세요.</p>
+  <form class="search-form small" action="{{ url_for('search') }}" method="get" role="search">
+    <input name="q" type="search" value="{{ q }}" placeholder="다른 브랜드명 또는 도메인" autocomplete="off" minlength="2">
+    <button type="submit">다시 검색</button>
+  </form>
+</section>
+
+<section class="result-list">
+  {% for e in entities %}
+  <article class="result-card">
+    <div class="result-head">
+      <h2><a href="{{ url_for('report', slug=e.slug) }}">{{ e.name }}</a></h2>
+      {% if e.type %}<span class="pill">{{ e.type }}</span>{% endif %}
+      {% if e.website %}<span class="pill pill-light">{{ e.website }}</span>{% endif %}
+    </div>
+    <p class="result-meta">
+      {% if e.categories %}
+        {% for c in e.categories[:3] %}
+          {{ c.name_ko or c.name_en or c.key }}{% if not loop.last %} · {% endif %}
+        {% endfor %}
+      {% else %}
+        카테고리 정보 없음
+      {% endif %}
+    </p>
+    {% set ss = e.score_summary or {} %}
+    <p class="result-stats">
+      4주 언급 <strong>{{ ss.mentions_4w if ss.mentions_4w is not none else '—' }}</strong>/{{ ss.trials_4w if ss.trials_4w is not none else '—' }}회
+      {% if ss.inclusion_rate_4w is not none %} · 언급률 {{ '%.0f'|format(ss.inclusion_rate_4w * 100) }}%{% endif %}
+      {% if ss.questions is not none %} · 질문 {{ ss.questions }}개{% endif %}
+    </p>
+    <p class="result-actions">
+      <a class="button" href="{{ url_for('report', slug=e.slug) }}">진단·처방 보기 →</a>
+      <a class="textlink" href="https://www.genrank.com/ko-kr/e/{{ e.slug|urlencode }}" target="_blank" rel="noopener">GenRank.com에서 보기</a>
+    </p>
+  </article>
+  {% endfor %}
+  <p class="credit">출처: <a href="{{ genrank_home }}" target="_blank" rel="noopener">GenRank.com</a></p>
+</section>
+{% endblock %}

@@ -1,0 +1,357 @@
+{
+ "meta": {
+  "api_version": "v2",
+  "language": "ko",
+  "scope": "national",
+  "region_id": null,
+  "methodology_version": "7.3",
+  "week_start": "2026-12-27",
+  "measured_at": "2026-12-29T03:00:00Z",
+  "generated_at": "2026-12-29T06:30:00Z"
+ },
+ "entity": {
+  "id": "6f1c2a10-aaaa-4bbb-8ccc-000000000001",
+  "slug": "testcoffee",
+  "name": "테스트커피",
+  "type": "brand",
+  "aliases": [
+   "Test Coffee",
+   "테스트 커피"
+  ],
+  "website": "testcoffee.example.kr",
+  "region_id": null,
+  "parent_entity_id": null,
+  "categories": [
+   {
+    "key": "places-cafes",
+    "name_ko": "카페 및 베이커리",
+    "name_en": "Cafes & Bakeries",
+    "name_ja": null,
+    "level": 2,
+    "geo_mode": "country"
+   }
+  ],
+  "description": "서울 성수동의 스페셜티 커피 브랜드",
+  "region": null,
+  "parent": null,
+  "score_summary": {
+   "inclusion_rate_4w": 0.28,
+   "trials_4w": 144,
+   "mentions_4w": 40,
+   "questions": 8
+  },
+  "site": {
+   "host": "testcoffee.example.kr",
+   "cited_answers": 0,
+   "reading": {
+    "read_at": "2026-12-20T02:10:00Z",
+    "status": 200,
+    "https": true,
+    "robots": "found",
+    "crawlers": {
+     "gptbot": "closed",
+     "claudebot": "partial",
+     "perplexitybot": "closed",
+     "googlebot": "open",
+     "yeti": "open",
+     "google-extended": "closed",
+     "ccbot": "open",
+     "bingbot": "open"
+    },
+    "sitemap": false,
+    "llms_txt": false
+   },
+   "links": {
+    "release": "cc-main-2026-sep-oct-nov",
+    "domain": "example.kr",
+    "linking_domains": 18,
+    "rank": {
+     "harmonic": 42150,
+     "pagerank": 88210,
+     "of": 14000000
+    },
+    "top": [
+     {
+      "domain": "blog.naver.com",
+      "rank": 12
+     },
+     {
+      "domain": "namu.wiki",
+      "rank": 210
+     }
+    ],
+    "cited": {
+     "count": 1,
+     "top": [
+      {
+       "domain": "blog.naver.com",
+       "answers": 3
+      }
+     ]
+    }
+   },
+   "cited_pages": null
+  }
+ },
+ "categories": [
+  {
+   "key": "places-cafes",
+   "name_ko": "카페 및 베이커리",
+   "name_en": "Cafes & Bakeries",
+   "name_ja": null,
+   "level": 2,
+   "geo_mode": "country",
+   "rank": 4,
+   "total": 120,
+   "score": 318.4,
+   "mentions_4w": 40,
+   "questions": 8
+  },
+  {
+   "key": "places-dining",
+   "name_ko": "식당",
+   "name_en": "Dining",
+   "name_ja": null,
+   "level": 2,
+   "geo_mode": "country",
+   "rank": 48,
+   "total": 210,
+   "score": 52.1,
+   "mentions_4w": 5,
+   "questions": 2
+  }
+ ],
+ "questions": [
+  {
+   "slug": "cafe-best-coffee-seongsu",
+   "text": "성수동에서 스페셜티 커피 맛있는 카페 추천해 줘",
+   "status": "active",
+   "from_week": "2026-11-29",
+   "to_week": "2026-12-27",
+   "inclusion_rate_4w": 0.75,
+   "mean_rank": 3.4,
+   "models": [
+    {
+     "model_id": "openai/gpt-6-luna",
+     "trials": 4,
+     "mentions": 0,
+     "mean_rank": null,
+     "cited": null
+    },
+    {
+     "model_id": "naver/ai-briefing",
+     "trials": 4,
+     "mentions": 3,
+     "mean_rank": 3.0,
+     "cited": null
+    },
+    {
+     "model_id": "naver/ai-tab",
+     "trials": 4,
+     "mentions": 4,
+     "mean_rank": 2.5,
+     "cited": null
+    },
+    {
+     "model_id": "anthropic/claude-haiku-5.5",
+     "trials": 4,
+     "mentions": 1,
+     "mean_rank": 5.0,
+     "cited": null
+    },
+    {
+     "model_id": "google/gemini-3.5-flash-lite",
+     "trials": 4,
+     "mentions": 1,
+     "mean_rank": 4.0,
+     "cited": null
+    },
+    {
+     "model_id": "google/ai-overviews",
+     "trials": 4,
+     "mentions": 2,
+     "mean_rank": 3.0,
+     "cited": null
+    }
+   ]
+  },
+  {
+   "slug": "cafe-brunch-seongsu",
+   "text": "성수동 주말 브런치 카페 어디가 좋아?",
+   "status": "active",
+   "from_week": "2026-11-29",
+   "to_week": "2026-12-27",
+   "inclusion_rate_4w": 0.5,
+   "mean_rank": 5.2,
+   "models": []
+  },
+  {
+   "slug": "cafe-wifi-work",
+   "text": "노트북 작업하기 좋은 성수 카페 알려줘",
+   "status": "active",
+   "from_week": "2026-11-29",
+   "to_week": "2026-12-27",
+   "inclusion_rate_4w": 0.35,
+   "mean_rank": 6.8,
+   "models": []
+  }
+ ],
+ "co_mentions": [
+  {
+   "id": "ent-2",
+   "slug": "moka-house",
+   "name": "모카하우스",
+   "answers": 22,
+   "questions": 6,
+   "surfaces": 6
+  },
+  {
+   "id": "ent-3",
+   "slug": "brewlab",
+   "name": "브루랩",
+   "answers": 15,
+   "questions": 5,
+   "surfaces": 5
+  },
+  {
+   "id": "ent-4",
+   "slug": "cafe-mori",
+   "name": "카페모리",
+   "answers": 9,
+   "questions": 4,
+   "surfaces": 4
+  }
+ ],
+ "sources": [
+  {
+   "domain": "blog.naver.com",
+   "type": "social",
+   "answers": 12,
+   "questions": 5,
+   "surfaces": 5
+  },
+  {
+   "domain": "naver.me",
+   "type": "social",
+   "answers": 6,
+   "questions": 3,
+   "surfaces": 2
+  },
+  {
+   "domain": "place.naver.com",
+   "type": "directory",
+   "answers": 5,
+   "questions": 4,
+   "surfaces": 4
+  },
+  {
+   "domain": "mangoplate.com",
+   "type": "directory",
+   "answers": 3,
+   "questions": 2,
+   "surfaces": 2
+  },
+  {
+   "domain": "testcoffee.example.kr",
+   "type": "other",
+   "answers": 0,
+   "questions": 0,
+   "surfaces": 0
+  }
+ ],
+ "regions": [],
+ "trend": [
+  {
+   "category": {
+    "key": "places-cafes",
+    "name_ko": "카페 및 베이커리",
+    "name_en": "Cafes & Bakeries",
+    "name_ja": null,
+    "level": 2,
+    "geo_mode": "country"
+   },
+   "points": [
+    {
+     "week_start": "2026-12-06",
+     "methodology_version": "7.2",
+     "rank": 7,
+     "total": 118
+    },
+    {
+     "week_start": "2026-12-13",
+     "methodology_version": "7.2",
+     "rank": 6,
+     "total": 119
+    },
+    {
+     "week_start": "2026-12-20",
+     "methodology_version": "7.3",
+     "rank": 5,
+     "total": 120
+    },
+    {
+     "week_start": "2026-12-27",
+     "methodology_version": "7.3",
+     "rank": 4,
+     "total": 120
+    }
+   ]
+  },
+  {
+   "category": {
+    "key": "places-dining",
+    "name_ko": "식당",
+    "name_en": "Dining",
+    "name_ja": null,
+    "level": 2,
+    "geo_mode": "country"
+   },
+   "points": [
+    {
+     "week_start": "2026-12-06",
+     "methodology_version": "7.2",
+     "rank": 52,
+     "total": 205
+    },
+    {
+     "week_start": "2026-12-13",
+     "methodology_version": "7.2",
+     "rank": 50,
+     "total": 207
+    },
+    {
+     "week_start": "2026-12-20",
+     "methodology_version": "7.3",
+     "rank": 49,
+     "total": 208
+    },
+    {
+     "week_start": "2026-12-27",
+     "methodology_version": "7.3",
+     "rank": 48,
+     "total": 210
+    }
+   ]
+  }
+ ],
+ "runs": [
+  {
+   "id": "run-1",
+   "week_start": "2026-12-27",
+   "scope": "national",
+   "language": "ko",
+   "trigger_type": "weekly",
+   "status": "completed",
+   "questions_total": 7051,
+   "questions_completed": 7051,
+   "started_at": "2026-12-27T15:00:00Z",
+   "completed_at": "2026-12-28T04:00:00Z",
+   "routes": {
+    "batch": 0,
+    "direct": 7051,
+    "openrouter": 0
+   }
+  }
+ ],
+ "partial": []
+}

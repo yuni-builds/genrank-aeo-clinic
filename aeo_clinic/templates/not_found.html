@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}‘{{ q }}’ — 아직 AI가 모르는 브랜드 · AEO Clinic{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <p class="eyebrow">진단 결과 · 지수에 없음</p>
+  <h1>“아직 AI가 ‘{{ q }}’ 브랜드를 모릅니다”</h1>
+  <p class="lede">
+    GenRank.com 지수에서 <strong>{{ q }}</strong> 검색 결과가 없습니다.
+    AI는 자기가 알고 있는 브랜드만 추천하므로, 지금은 어떤 질문에도 이 브랜드가 등장하지 않습니다.
+    이 자체가 첫 번째 진단입니다.
+  </p>
+  <form class="search-form small" action="{{ url_for('search') }}" method="get" role="search">
+    <input name="q" type="search" value="{{ q }}" placeholder="다른 이름·영문명·도메인으로 다시 검색" autocomplete="off" minlength="2">
+    <button type="submit">다시 검색</button>
+  </form>
+</section>
+
+<section class="rx-card severity-high">
+  <div class="rx-head">
+    <span class="rx-tag">0단계 처방</span>
+    <span class="rx-when">지금 바로</span>
+  </div>
+  <h2>브랜드를 지수에 올리고, 고객이 묻는 질문에 답하는 콘텐츠를 만드세요</h2>
+  <ol class="rx-actions">
+    <li>다른 이름으로 검색해 보세요 — 법인명, 영문명, 별칭, 또는 <strong>도메인</strong>(예: example.com)으로.</li>
+    <li>아래에서 가까운 카테고리를 고르면, 그 카테고리에서 <em>지금 AI가 추천하는 브랜드</em>를 볼 수 있습니다.</li>
+    <li>브랜드의 홈페이지·상호·업종·지역 정보를 정리하고, 고객이 실제로 묻는 질문 형태의 콘텐츠를 만드세요.</li>
+    <li>GenRank.com에 질문을 제안하거나, 브랜드가 지수에 반영된 뒤 다시 진단해 보세요.</li>
+  </ol>
+  <p class="rx-link">
+    <a href="{{ genrank_proposals }}" target="_blank" rel="noopener">GenRank.com에 질문 제안하기 →</a>
+  </p>
+</section>
+
+{% if categories %}
+<section class="section">
+  <h2 class="section-title">가까운 카테고리 — AI가 지금 추천하는 브랜드</h2>
+  <div class="cat-list">
+    {% for c in categories %}
+    <article class="cat-card">
+      <h3>
+        <a href="{{ url_for('search', q=c.name_ko or c.key) }}">{{ c.name_ko or c.name_en or c.key }}</a>
+        <span class="pill pill-light">브랜드 {{ c.brands if c.brands is not none else '—' }}개 · 질문 {{ c.questions if c.questions is not none else '—' }}개</span>
+      </h3>
+      {% if c.leaders %}
+      <ol class="leaders">
+        {% for l in c.leaders %}
+        <li>
+          <span class="leader-rank">{{ loop.index }}</span>
+          <a href="{{ url_for('report', slug=l.slug) }}">{{ l.name }}</a>
+        </li>
+        {% endfor %}
+      </ol>
+      {% endif %}
+      <p class="cat-link">
+        <a href="https://www.genrank.com/ko-kr/c/{{ c.key|urlencode }}" target="_blank" rel="noopener">GenRank.com 카테고리 페이지 →</a>
+      </p>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="credit">출처: <a href="{{ genrank_home }}" target="_blank" rel="noopener">GenRank.com</a></p>
+</section>
+{% endif %}
+{% endblock %}

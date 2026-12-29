@@ -1,0 +1,130 @@
+{
+ "meta": {
+  "api_version": "v2",
+  "language": "ko",
+  "scope": "national",
+  "region_id": null,
+  "methodology_version": "7.3",
+  "week_start": "2026-12-27",
+  "measured_at": "2026-12-29T03:00:00Z",
+  "generated_at": "2026-12-29T06:30:00Z"
+ },
+ "category": {
+  "key": "places-cafes",
+  "name_ko": "카페 및 베이커리",
+  "name_en": "Cafes & Bakeries",
+  "name_ja": null,
+  "level": 2,
+  "geo_mode": "country"
+ },
+ "window": {
+  "from_week": "2026-11-29",
+  "to_week": "2026-12-27",
+  "weeks": 4
+ },
+ "nodes": [
+  {
+   "id": "ent-2",
+   "slug": "moka-house",
+   "name": "모카하우스",
+   "rank": 1,
+   "answers": 44
+  },
+  {
+   "id": "ent-3",
+   "slug": "brewlab",
+   "name": "브루랩",
+   "rank": 2,
+   "answers": 37
+  },
+  {
+   "id": "6f1c2a10-aaaa-4bbb-8ccc-000000000001",
+   "slug": "testcoffee",
+   "name": "테스트커피",
+   "rank": 4,
+   "answers": 22
+  },
+  {
+   "id": "ent-4",
+   "slug": "cafe-mori",
+   "name": "카페모리",
+   "rank": 5,
+   "answers": 18
+  }
+ ],
+ "edges": [
+  {
+   "a": "6f1c2a10-aaaa-4bbb-8ccc-000000000001",
+   "b": "ent-2",
+   "answers": 22,
+   "questions": 6,
+   "surfaces": 6
+  },
+  {
+   "a": "6f1c2a10-aaaa-4bbb-8ccc-000000000001",
+   "b": "ent-3",
+   "answers": 15,
+   "questions": 5,
+   "surfaces": 5
+  },
+  {
+   "a": "6f1c2a10-aaaa-4bbb-8ccc-000000000001",
+   "b": "ent-4",
+   "answers": 9,
+   "questions": 4,
+   "surfaces": 4
+  },
+  {
+   "a": "ent-2",
+   "b": "ent-3",
+   "answers": 20,
+   "questions": 6,
+   "surfaces": 6
+  }
+ ],
+ "sources": {
+  "domains": [
+   {
+    "domain": "blog.naver.com",
+    "type": "social",
+    "answers": 21
+   },
+   {
+    "domain": "place.naver.com",
+    "type": "directory",
+    "answers": 12
+   },
+   {
+    "domain": "mangoplate.com",
+    "type": "directory",
+    "answers": 7
+   }
+  ],
+  "entities": [
+   {
+    "id": "ent-2",
+    "slug": "moka-house",
+    "name": "모카하우스",
+    "rank": 1
+   },
+   {
+    "id": "ent-3",
+    "slug": "brewlab",
+    "name": "브루랩",
+    "rank": 2
+   }
+  ],
+  "links": [
+   {
+    "domain": "blog.naver.com",
+    "entity_id": "6f1c2a10-aaaa-4bbb-8ccc-000000000001",
+    "answers": 3
+   },
+   {
+    "domain": "blog.naver.com",
+    "entity_id": "ent-2",
+    "answers": 9
+   }
+  ]
+ }
+}

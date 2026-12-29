@@ -1,0 +1,32 @@
+{
+ "id": "6f1c2a10-aaaa-4bbb-8ccc-000000000001",
+ "slug": "testcoffee",
+ "name": "테스트커피",
+ "type": "brand",
+ "aliases": [
+  "Test Coffee"
+ ],
+ "website": "testcoffee.example.kr",
+ "region_id": null,
+ "parent_entity_id": null,
+ "categories": [
+  {
+   "key": "places-cafes",
+   "name_ko": "카페 및 베이커리",
+   "name_en": "Cafes & Bakeries",
+   "name_ja": null,
+   "level": 2,
+   "geo_mode": "country"
+  }
+ ],
+ "score_summary": {
+  "inclusion_rate_4w": 0.28,
+  "trials_4w": 144,
+  "mentions_4w": 40,
+  "questions": 8
+ },
+ "match": {
+  "kind": "exact",
+  "score": 1.0
+ }
+}

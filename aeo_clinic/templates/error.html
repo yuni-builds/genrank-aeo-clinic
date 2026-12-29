@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}진단을 완료하지 못했습니다 — AEO Clinic{% endblock %}
+{% block content %}
+<section class="hero compact">
+  <p class="eyebrow">오류 {{ error.status }} · {{ error.code }}</p>
+  <h1>진단을 완료하지 못했습니다</h1>
+  <p class="lede">{{ error.message }}</p>
+</section>
+
+<section class="note-card">
+  <h2>무슨 일인가요?</h2>
+  {% if error.code == 'NO_API_KEY' %}
+  <p>서버에 <code>GENRANK_API_KEY</code>가 설정되어 있지 않습니다. 프로젝트 루트의 <code>.env</code>에 키를 넣은 뒤 서버를 다시 시작해 주세요. (API 키는 <a href="https://www.genrank.com/api-key" target="_blank" rel="noopener">genrank.com/api-key</a>에서 무료로 발급합니다.)</p>
+  {% elif error.code in ('RATE_LIMITED', 'QUOTA_EXCEEDED', 'CLIENT_RATE_LIMIT') %}
+  <p>GenRank.com API 한도에 닿았습니다. {% if error.retry_after %}약 {{ error.retry_after }}초 뒤에{% else %}잠시 뒤에{% endif %} 다시 시도해 주세요. 같은 요청은 캐시에서 다시 보여 드립니다.</p>
+  {% elif error.code == 'UNAUTHORIZED' %}
+  <p>GenRank.com API 키가 거부되었습니다. 키가 폐기·교체·만료되었는지 확인해 주세요.</p>
+  {% elif error.status == 404 %}
+  <p>요청한 브랜드나 카테고리를 지수에서 찾지 못했습니다. <a href="{{ url_for('index') }}">첫 화면</a>에서 다시 검색해 주세요.</p>
+  {% else %}
+  <p>GenRank.com API가 일시적으로 응답하지 않았습니다. 잠시 뒤에 다시 시도해 주세요.</p>
+  {% endif %}
+  <p><a class="button" href="{{ url_for('index') }}">첫 화면으로</a></p>
+</section>
+{% endblock %}

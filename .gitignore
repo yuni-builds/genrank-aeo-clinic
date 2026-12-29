@@ -1,0 +1,13 @@
+# 비밀값 — 절대 커밋하지 않습니다
+.env
+.env.*
+!.env.example
+
+# 캐시/로그/가상환경
+var/
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+*.egg-info/
