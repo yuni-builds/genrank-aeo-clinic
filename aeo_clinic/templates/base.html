@@ -14,16 +14,17 @@
   <meta property="og:locale" content="ko_KR">
   <meta property="og:title" content="{% block og_title %}{{ self.title() }}{% endblock %}">
   <meta property="og:description" content="{% block og_description %}{{ self.description() }}{% endblock %}">
-  <meta property="og:url" content="{{ request.base_url }}">
+  <meta property="og:url" content="{% block og_url %}{{ request.base_url }}{% endblock %}">
   <meta property="og:image" content="{% block og_image %}{{ url_for('static', filename='og-image.png', _external=True) }}{% endblock %}">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="AEO Clinic — AI 추천 처방전 · AEO 종합 점수 · 6개 AI 노출 차트 · 처방 코드 3종">
+  <meta property="og:image:alt" content="{% block og_image_alt %}AEO Clinic — AI 추천 처방전 · AEO 종합 점수 · 6개 AI 노출 차트 · 처방 코드 3종{% endblock %}">
 
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="{{ self.og_title() }}">
   <meta name="twitter:description" content="{{ self.og_description() }}">
   <meta name="twitter:image" content="{{ self.og_image() }}">
+  <meta name="twitter:image:alt" content="{{ self.og_image_alt() }}">
 
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   <script type="application/ld+json">
@@ -44,13 +45,13 @@
 <body>
   <header class="topbar">
     <a class="brand" href="{{ url_for('index') }}">
-      <span class="brand-mark" aria-hidden="true">✚</span>
       <span class="brand-name">AEO Clinic</span>
-      <span class="brand-sub">AI 추천 처방전</span>
+      <span class="brand-sub">AI 추천 처방전 · GenRank.com data</span>
     </a>
     <nav class="topnav" aria-label="주요 메뉴">
       <a href="{{ url_for('index') }}">새 진단</a>
       <a href="{{ url_for('index') }}#showcase">진단 쇼케이스</a>
+      <a href="{{ url_for('compare') }}">브랜드 비교</a>
       <a href="{{ url_for('my_page') }}">내 진단 기록</a>
       <a href="{{ genrank_home }}" target="_blank" rel="noopener">GenRank.com</a>
     </nav>

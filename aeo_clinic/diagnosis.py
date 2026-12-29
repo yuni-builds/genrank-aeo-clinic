@@ -9,7 +9,7 @@ from __future__ import annotations
 from datetime import datetime, timezone
 from typing import Any
 
-from .genrank import api_docs_url, category_page_url, entity_page_url, sources_page_url
+from .genrank import api_docs_url, category_page_url, entity_page_url, question_page_url, sources_page_url
 
 # 검색엔진 크롤러(전통적) — 이 밖의 토큰은 'AI 크롤러'로 본다.
 SEARCH_CRAWLER_TOKENS = {
@@ -353,6 +353,7 @@ def build_report(
             "inclusion_rate_4w": q.get("inclusion_rate_4w"),
             "mean_rank": q.get("mean_rank"),
             "models": q.get("models") or [],
+            "url": question_page_url(q.get("slug") or "", site_base) if q.get("slug") else f"{site_base}/ko-kr",
         }
         for q in (overview.get("questions") or [])
     ]
@@ -369,9 +370,13 @@ def build_report(
     window = matrix.get("window") or graph.get("window") or {}
 
     slug = entity.get("slug") or entity_ref or ""
+    top_q = next((q for q in questions if q.get("slug")), None)
     links = {
         "entity": entity_page_url(slug, site_base),
         "category": category_page_url(primary["key"], site_base) if primary else f"{site_base}/ko-kr",
+        "question": top_q["url"] if top_q else f"{site_base}/ko-kr",
+        "question_text": top_q["text"] if top_q else None,
+        "questions": [q["url"] for q in questions[:5]],
         "sources": sources_page_url(site_base),
         "docs": api_docs_url(site_base),
         "site": f"{site_base}/ko-kr",

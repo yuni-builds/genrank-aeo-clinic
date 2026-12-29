@@ -1,15 +1,22 @@
 {% extends "base.html" %}
 {% block title %}AEO Clinic — AI 추천 처방전 · AI 검색 노출 진단{% endblock %}
-{% block description %}브랜드명만 넣으면 6개 AI가 우리 브랜드를 어떻게 말하는지 GenRank.com 데이터로 진단하고, AEO 종합 점수(100점)·핵심 차단 원인 3가지·바로 복붙하는 처방 코드 3종(robots.txt · llms.txt · JSON-LD)을 처방합니다. 출처: GenRank.com{% endblock %}
+{% block description %}매주 월요일 주간 마케팅·그로스 회의 10분 전, 인하우스 그로스·SEO 담당자가 AI 검색에서 자사·경쟁사 노출 격차를 1분 만에 확인하고 개발팀에 넘길 패치 티켓(Markdown·Slack)을 뽑는 도구. GenRank.com 데이터 + 실시간 AI 크롤러 실측.{% endblock %}
 {% block content %}
 <section class="hero hero-tight">
-  <p class="eyebrow">AI 검색 노출(AEO) 진단 · 처방 · 출처: GenRank.com</p>
+  <p class="eyebrow">AEO Clinic · AI 검색 노출 진단·처방 · 출처: GenRank.com</p>
   <h1>AI는 우리 브랜드를<br>추천하고 있을까요?</h1>
-  <p class="lede">
-    브랜드명이나 도메인만 넣으면 6개 AI 서비스(ChatGPT · 네이버 AI 브리핑 · 네이버 AI탭 · Claude · Gemini · 구글 AI 개요)가
-    우리 브랜드를 얼마나, 어떻게 말하는지 <strong>GenRank.com</strong> 데이터로 진단하고
-    <strong>AEO 종합 점수(100점)</strong>와 <strong>바로 붙여넣는 처방 코드 3종</strong>을 처방합니다.
-  </p>
+
+  <div class="scenario">
+    <p class="scenario-who">
+      <span class="mono-label">WHO · WHEN</span>
+      매주 월요일 오전 주간 마케팅·그로스 회의 10분 전, 자사 도메인 배포 직후 — AI 크롤러 차단 여부와 경쟁사 대비 인용 출처 변화를 확인하고, 개발자에게 넘길 패치 티켓(GitHub 이슈·Slack)을 바로 발급받는 <strong>인하우스 그로스·SEO 담당자</strong>.
+    </p>
+    <ol class="workflow">
+      <li><span class="wf-num">01</span><span><strong>브랜드·도메인 입력</strong><small>GenRank.com 지수 실데이터 즉시 진단</small></span></li>
+      <li><span class="wf-num">02</span><span><strong>실시간 실측 + 교차 분석</strong><small>GPTBot 응답·JSON-LD 직접 확인, 경쟁사 비교</small></span></li>
+      <li><span class="wf-num">03</span><span><strong>패치 티켓 복사</strong><small>개발팀에 붙여넣을 Markdown·Slack 초안</small></span></li>
+    </ol>
+  </div>
 
   <form class="search-form" action="{{ url_for('search') }}" method="get" role="search">
     <label class="sr-only" for="q">브랜드명 또는 도메인</label>
@@ -26,17 +33,18 @@
     {% for s in samples %}
     <a class="chip" href="{{ url_for('search', q=s) }}">{{ s }}</a>
     {% endfor %}
+    <a class="chip chip-compare" href="{{ url_for('compare', a='쿠팡', b='스타벅스') }}">쿠팡 vs 스타벅스 비교</a>
   </div>
 </section>
 
 {% if showcase %}
 {% set sc = showcase.score %}
 {% set rep = showcase.report %}
+{% set cx = showcase.cross %}
 <section class="showcase grade-{{ sc.grade.letter|lower }}" id="showcase" aria-labelledby="showcase-title">
   <div class="showcase-top">
     <div class="showcase-heading">
       <p class="eyebrow showcase-eyebrow">
-        <span class="live-dot" aria-hidden="true"></span>
         {% if showcase_live %}실시간 API 진단{% else %}실데이터 진단 쇼케이스{% endif %}
         · {{ rep.meta.week_start }} 주 에디션 · 로그인·검색 없이 바로 보기
       </p>
@@ -82,7 +90,7 @@
     </div>
 
     <div class="showcase-engines">
-      <h3 class="showcase-h3">AI 엔진별 노출률 <small>최근 4주 언급/시도</small></h3>
+      <h3 class="block-h">AI 엔진별 노출률 <small>최근 4주 언급/시도</small></h3>
       {% if rep.surfaces %}
       <div class="surfaces">
         {% for s in rep.surfaces %}
@@ -101,10 +109,25 @@
         {% if rep.sources %} ({{ rep.sources[0].answers|num }}회){% endif %}
         · 함께 언급되는 브랜드: <strong>{{ rep.rivals[0].name if rep.rivals else '—' }}</strong>
       </p>
+
+      {# ── GenRank.com 질문 페이지 딥링크 (대표 질문 Top 3) ── #}
+      {% if rep.questions %}
+      <div class="question-links">
+        <h3 class="block-h">GenRank.com 질문별 순위 <small>이 브랜드가 오른 질문 · 질문 페이지로 이동</small></h3>
+        <ul class="qlink-list">
+          {% for q in rep.questions[:3] %}
+          <li>
+            <a href="{{ q.url }}" target="_blank" rel="noopener">{{ q.text }}</a>
+            <span class="qlink-meta">포함률 {{ q.inclusion_rate_4w|pct }}{% if q.mean_rank is not none %} · 평균 {{ '%.1f'|format(q.mean_rank) }}위{% endif %} · GenRank.com 질문 페이지 →</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
     </div>
 
     <div class="showcase-blockers">
-      <h3 class="showcase-h3">핵심 차단 원인 3가지</h3>
+      <h3 class="block-h">핵심 차단 원인 3가지</h3>
       <ol class="blocker-list">
         {% for b in showcase.blockers %}
         <li class="blocker severity-{{ b.severity }}">
@@ -117,48 +140,179 @@
         </li>
         {% endfor %}
       </ol>
+      <div class="showcase-cta">
+        <a class="button" href="{{ url_for('report', slug=rep.entity.slug) }}">‘{{ rep.entity.name }}’ 전체 진단서 보기 →</a>
+        <a class="textlink" href="{{ url_for('report', slug=rep.entity.slug) }}#codes">처방 코드 3종 받기</a>
+        <a class="textlink" href="{{ url_for('report', slug=rep.entity.slug) }}#simulator">Before → After 점수 시뮬레이터</a>
+        <a class="textlink" href="{{ url_for('report', slug=rep.entity.slug) }}#ticket">개발팀 패치 티켓</a>
+      </div>
     </div>
   </div>
 
-  <div class="showcase-cta">
-    <a class="button" href="{{ url_for('report', slug=rep.entity.slug) }}">‘{{ rep.entity.name }}’ 전체 진단서 보기 →</a>
-    <a class="textlink" href="{{ url_for('report', slug=rep.entity.slug) }}#codes">처방 코드 3종 받기</a>
-    <a class="textlink" href="{{ url_for('report', slug=rep.entity.slug) }}#simulator">Before → After 점수 시뮬레이터</a>
+  {# ─────────────────── 실시간 도메인 실측 (지금 이 순간 직접 HTTP 요청) ─────────────────── #}
+  {% if showcase.live %}
+  {% set live = showcase.live %}
+  {% set live_entity_url = rep.links.entity %}
+  {% include "_live_card.html" %}
+  {% endif %}
+
+  {# ─────────────────── 교차 분석: 사이트 크롤링 접근성 × AI 엔진별 외부 인용률 ─────────────────── #}
+  <div class="cross-card" id="cross">
+    <div class="cross-head">
+      <h3 class="block-h">교차 분석 <small>GenRank 데이터 × 실시간 실측 — 공식 스펙 누락 리스크 · 유령 브랜드 격차 · AI 엔진별 교차표</small></h3>
+      <span class="cross-verdict verdict-{{ cx.verdict.key }}">{{ cx.verdict.label }}</span>
+    </div>
+    <p class="cross-insight"><strong>이 서비스가 아니면 알 수 없는 사실 —</strong> {{ cx.insight }}</p>
+    <div class="cross-grid">
+      <div class="cross-metric risk-{{ cx.spec_risk.key }}">
+        <span class="cm-label">공식 스펙 누락 리스크</span>
+        <span class="cm-num">{{ cx.spec_risk.score }}<small>/100</small></span>
+        <span class="cm-level">{{ cx.spec_risk.level }} · {{ cx.spec_risk.ready_count }}/{{ cx.spec_risk.measured_count }}종 준비</span>
+        <div class="part-bar cm-bar" role="img" aria-label="공식 스펙 누락 리스크 {{ cx.spec_risk.score }}"><span style="width: {{ cx.spec_risk.score }}%"></span></div>
+        <ul class="spec-list">
+          {% for it in cx.spec_risk.checks %}
+          <li class="spec-item spec-{{ it.state }}">
+            <span class="spec-dot" aria-hidden="true"></span>
+            <span class="spec-name">{{ it.short }}</span>
+            <span class="spec-state">{{ it.state_label }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+
+      <div class="cross-metric ghost-{{ cx.ghost_gap.key }}">
+        <span class="cm-label">유령 브랜드 격차 지수</span>
+        <span class="cm-num">{{ cx.ghost_gap.score }}<small>/100</small></span>
+        <span class="cm-level">{{ cx.ghost_gap.level }}</span>
+        <div class="ghost-bars">
+          <div class="gb-row">
+            <span class="gb-name">AI 노출 강도</span>
+            <span class="part-bar"><span style="width: {{ cx.ghost_gap.exposure }}%"></span></span>
+            <b>{{ cx.ghost_gap.exposure }}</b>
+          </div>
+          <div class="gb-row">
+            <span class="gb-name">공식 출처 인용 강도</span>
+            <span class="part-bar"><span style="width: {{ cx.ghost_gap.citation }}%"></span></span>
+            <b>{{ cx.ghost_gap.citation }}</b>
+          </div>
+        </div>
+        <p class="cm-note">{{ cx.ghost_gap.summary }}</p>
+      </div>
+
+      <div class="cross-engines">
+        <h4 class="cross-h4">AI 엔진별 교차표 <small>언급률 × 그 엔진 크롤러 허용 상태</small></h4>
+        {% if cx.engines %}
+        <ul class="engine-cross-list">
+          {% for e in cx.engines %}
+          <li class="engine-cross flag-{{ e.flag }}" title="{{ e.flag_label }} · 자사 인용 없이 추정 {{ e.est_external_mentions }}회 · {{ e.crawler_bots }}">
+            <span class="ec-name">{{ e.name }}</span>
+            <span class="ec-bar"><span style="width: {{ e.ratio_pct }}%"></span></span>
+            <span class="ec-pct">{{ e.ratio_pct }}%</span>
+            <span class="ec-state state-{{ e.crawler_state }}">{{ e.crawler_state_label }}</span>
+          </li>
+          {% endfor %}
+        </ul>
+        {% else %}
+        <p class="muted small">엔진별 성적표가 없습니다.</p>
+        {% endif %}
+        <p class="cm-note">
+          외부 출처 의존 <strong>{{ (cx.external.share * 100)|round(1) }}%</strong>{% if cx.external.top %}
+          · 상위 외부 출처: {% for s in cx.external.top[:3] %}{{ s.domain }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}
+        </p>
+      </div>
+    </div>
+    <p class="credit">
+      교차 분석은 GenRank.com API v2의 <code>entity.site.reading</code>(사이트 접근성)과 <code>categories/{key}/matrix</code>(6개 AI 엔진), 그리고 실시간 실측을 결합해
+      AEO Clinic이 계산한 자체 지표입니다 · JSON-LD 미측정은 실시간 실측으로 보완 · 출처:
+      <a href="{{ rep.links.entity }}" target="_blank" rel="noopener">GenRank.com ‘{{ rep.entity.name }}’ 데이터 페이지</a>
+    </p>
   </div>
+
+  <div class="showcase-cta showcase-cta-links">
+    <a class="button secondary" href="{{ rep.links.entity }}" target="_blank" rel="noopener">GenRank.com ‘{{ rep.entity.name }}’ 데이터 페이지 →</a>
+    {% if rep.primary_category %}
+    <a class="button secondary" href="{{ rep.links.category }}" target="_blank" rel="noopener">‘{{ rep.primary_category.name }}’ 카테고리 페이지 →</a>
+    {% endif %}
+    {% if rep.questions %}
+    <a class="button secondary" href="{{ rep.questions[0].url }}" target="_blank" rel="noopener">대표 질문 ‘{{ rep.questions[0].text }}’ 페이지 →</a>
+    {% endif %}
+  </div>
+
+  {# ─────────────────── GenRank.com 브랜드별 데이터 딥링크 4종 ─────────────────── #}
+  <div class="brand-links" id="brand-links">
+    <h3 class="block-h">GenRank.com에서 브랜드별 데이터 바로 보기 <small>4개 쇼케이스 브랜드 각각의 브랜드·카테고리·질문 페이지 딥링크</small></h3>
+    <div class="brand-link-grid">
+      {% for t in tabs %}
+      <div class="brand-link-card{% if t.active %} is-active{% endif %}">
+        <div class="blc-top">
+          <a class="blc-name" href="{{ url_for('index', demo=t.key) }}#showcase">{{ t.label }}</a>
+          {% if t.total is not none %}<span class="blc-score">{{ t.total }}<small>/100</small></span>{% endif %}
+        </div>
+        <span class="blc-meta">
+          {% if t.grade %}등급 {{ t.grade }} · {% endif %}{{ t.category_name }}{% if t.category_rank %} {{ t.category_rank }}위/{{ t.category_total }}개{% endif %}{% if t.website %} · {{ t.website }}{% endif %}
+        </span>
+        <div class="blc-links">
+          {% if t.entity_url %}
+          <a class="btn-mini" href="{{ t.entity_url }}" target="_blank" rel="noopener">GenRank.com ‘{{ t.label }}’ 데이터 페이지 →</a>
+          {% endif %}
+          {% if t.category_url %}
+          <a class="btn-mini" href="{{ t.category_url }}" target="_blank" rel="noopener">‘{{ t.category_name }}’ 카테고리 페이지 →</a>
+          {% endif %}
+          {% if t.questions %}
+          <a class="btn-mini" href="{{ t.questions[0].url }}" target="_blank" rel="noopener">질문 ‘{{ t.questions[0].text|truncate(22, True, '…') }}’ 페이지 →</a>
+          {% endif %}
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+    <p class="credit">각 링크는 GenRank.com의 실제 브랜드·카테고리·질문 데이터 페이지로 이동합니다 · 출처: <a href="{{ genrank_home }}" target="_blank" rel="noopener">GenRank.com</a></p>
+  </div>
+
   <p class="credit">
     실제 GenRank.com API v2 응답으로 생성한 진단서입니다
     ({% if rep.meta.generated_at %}데이터 생성 {{ rep.meta.generated_at[:16]|replace('T', ' ') }} UTC · {% endif %}{{ rep.meta.week_start }} 주 에디션 · 방법론 v{{ rep.meta.methodology_version }}).
-    {% if not showcase_live %}<a href="{{ url_for('index', demo=showcase.brand.key, live=1) }}#showcase">실시간으로 다시 진단 ↻</a> · {% endif %}
-    출처: <a href="{{ genrank_home }}" target="_blank" rel="noopener">GenRank.com</a>
+    {% if not showcase_live %}<a href="{{ url_for('index', demo=showcase.brand.key, live=1) }}#showcase">실시간으로 다시 진단</a> · {% endif %}
+    출처: <a href="{{ rep.links.entity }}" target="_blank" rel="noopener">GenRank.com</a>
   </p>
 </section>
 {% elif showcase_note %}
 <section class="note-card"><p>{{ showcase_note }}</p></section>
 {% endif %}
 
+<section class="compare-teaser" aria-label="두 브랜드 비교">
+  <div class="compare-teaser-copy">
+    <h2>두 브랜드 AI 노출, 나란히 놓고 1분 비교</h2>
+    <p>쿠팡 vs 스타벅스처럼 두 브랜드를 골라 AEO 점수 · 6개 AI 엔진별 노출률 · 실시간 GPTBot 응답 · 공식 스펙 누락 리스크 · 유령 브랜드 격차를 나란히 비교하고, 뒤처진 브랜드의 개발팀 패치 티켓까지 뽑습니다.</p>
+  </div>
+  <div class="compare-teaser-actions">
+    <a class="button" href="{{ url_for('compare', a='쿠팡', b='스타벅스') }}">쿠팡 vs 스타벅스 비교 →</a>
+    <a class="textlink" href="{{ url_for('compare', a='토스', b='올리브영-앱') }}">토스 vs 올리브영 앱</a>
+  </div>
+</section>
+
 <section class="grid-3 how" aria-label="사용 방법">
   <article class="mini-card">
-    <h2><span>1</span> 브랜드 찾기</h2>
-    <p>GenRank.com 지수에서 우리 브랜드와 카테고리를 찾습니다. 아직 지수에 없으면 “AI가 아직 이 브랜드를 모릅니다” 카드와 가까운 카테고리를 보여 줍니다.</p>
+    <h2><span>1</span> 브랜드 찾기 · 1분 점검</h2>
+    <p>GenRank.com 지수에서 브랜드와 카테고리를 찾습니다. 첫 화면 쇼케이스와 <a href="{{ url_for('compare') }}">브랜드 비교</a>로 주간 점검을 1분 만에 끝냅니다.</p>
   </article>
   <article class="mini-card">
-    <h2><span>2</span> 100점 AEO 진단</h2>
-    <p>AEO 종합 점수(노출 35 · 엔진 커버리지 15 · 인용 25 · 사이트 접근성 25), 6개 AI 성적표, 4주 추이, 경쟁 구도, 인용 출처, 핵심 차단 원인 3가지를 한 장에 정리합니다.</p>
+    <h2><span>2</span> 실시간 실측 + 교차 분석</h2>
+    <p>진단 시점에 GPTBot·ClaudeBot·Google-Extended·PerplexityBot으로 대상 도메인을 직접 요청해 응답 코드·HTML 텍스트량·JSON-LD를 확인하고, GenRank 언급률·인용 출처와 교차 분석합니다.</p>
   </article>
   <article class="mini-card">
-    <h2><span>3</span> 바로 적용하는 처방</h2>
-    <p>① robots.txt 패치 ② llms.txt ③ Organization+FAQPage JSON-LD를 자동 생성해 복사·다운로드하고, 체크박스로 <strong>Before → After 예상 점수</strong>를 시뮬레이션합니다.</p>
+    <h2><span>3</span> 처방 코드 → 개발팀 패치 티켓</h2>
+    <p>robots.txt · llms.txt · JSON-LD를 자동 생성해 복사·다운로드하고, Before → After 점수 시뮬레이션과 <strong>개발팀 전달용 패치 티켓(Markdown·Slack)</strong>을 원클릭으로 뽑습니다.</p>
   </article>
 </section>
 
 <section class="note-card">
   <h2>이 데이터는 어디서 오나요?</h2>
   <p>
-    모든 숫자는 <a href="{{ genrank_home }}" target="_blank" rel="noopener">GenRank.com</a>의 공개 API v2
-    (<code>language=ko</code> 한국 지수)에서 읽습니다. GenRank.com은 ChatGPT·네이버 AI 브리핑·네이버 AI탭·Claude·Gemini·구글 AI 개요에
-    매주 질문을 던져 답변에 나온 브랜드를 순위로 공개하는 서비스입니다.
+    AI 노출 수치는 <a href="{{ genrank_home }}" target="_blank" rel="noopener">GenRank.com</a>의 공개 API v2
+    (<code>language=ko</code> 한국 지수)에서 읽고, 도메인의 현재 크롤링 상태는 진단 시점에 AEO Clinic 서버가 직접 HTTP 요청으로 실측합니다.
+    GenRank.com은 ChatGPT·네이버 AI 브리핑·네이버 AI탭·Claude·Gemini·구글 AI 개요에 매주 질문을 던져 답변에 나온 브랜드를 순위로 공개하는 서비스입니다.
     각 숫자 카드에는 해당 GenRank.com 페이지로 가는 링크와 <strong>출처: GenRank.com</strong> 표기가 붙습니다.
-    AEO 종합 점수는 API가 제공한 횟수(언급·시도·인용)로 AEO Clinic이 계산한 자체 지표입니다.
+    AEO 종합 점수 · 공식 스펙 누락 리스크 · 유령 브랜드 격차 지수는 API가 제공한 횟수(언급·시도·인용)와 실측값으로 AEO Clinic이 계산한 자체 지표입니다.
   </p>
 </section>
 {% endblock %}

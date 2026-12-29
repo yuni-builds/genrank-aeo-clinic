@@ -1,0 +1,52 @@
+{# 실시간 도메인 실측 카드 — index.html · report.html 공용. 기대 변수: live, live_entity_url #}
+<div class="live-card verdict-{{ live.verdict.key }}" id="live">
+  <div class="live-head">
+    <h3 class="block-h">실시간 실측 <small>{{ live.domain }} · {{ live.checked_at_label }} AEO Clinic 서버가 직접 HTTP 요청</small></h3>
+    <span class="status-tag status-{{ live.verdict.key }}">{{ live.verdict.label }}</span>
+  </div>
+  <p class="live-fact">{{ live.fact }}</p>
+  <p class="live-impl">{{ live.implication }}</p>
+  <div class="live-grid">
+    <div class="live-bots" aria-label="AI 크롤러별 응답">
+      {% for b in live.bots %}
+      <div class="bot-row bot-{{ b.verdict }}">
+        <span class="bot-name">{{ b.label }}</span>
+        <span class="bot-service">{{ b.service }}</span>
+        <span class="bot-status">{% if b.status is not none %}HTTP {{ b.status }}{% else %}요청 실패{% endif %}</span>
+        <span class="bot-meta">{{ b.bytes|num }}B · robots {{ b.robots_rule_label }}</span>
+      </div>
+      {% endfor %}
+    </div>
+    <dl class="live-checks">
+      <div>
+        <dt>HTML 본문 텍스트</dt>
+        <dd>{{ live.home.text_chars|num }}자{% if live.home.js_shell %} · JS 껍데기{% endif %} <small>{{ live.home.bytes|num }}B{% if live.home.title %} · ‘{{ live.home.title }}’{% endif %}</small></dd>
+      </div>
+      <div>
+        <dt>JSON-LD</dt>
+        <dd>{{ live.home.jsonld_count }}개{% if live.home.has_organization %} · Organization{% endif %}{% if live.home.has_faq %} · FAQPage{% endif %}</dd>
+      </div>
+      <div>
+        <dt>meta description</dt>
+        <dd>{{ '있음' if live.home.meta_description else '없음' }}</dd>
+      </div>
+      <div>
+        <dt>robots.txt</dt>
+        <dd>HTTP {{ live.robots.status if live.robots.status is not none else '—' }}{% if live.robots.exists %} · {% for k, v in live.robots.rule_labels.items() %}{{ k }} {{ v }}{% if not loop.last %} · {% endif %}{% endfor %}{% endif %}</dd>
+      </div>
+      <div>
+        <dt>llms.txt</dt>
+        <dd>HTTP {{ live.llms.status if live.llms.status is not none else '—' }}{% if live.llms.exists %} · {{ live.llms.bytes|num }}B{% endif %}</dd>
+      </div>
+      <div>
+        <dt>sitemap.xml</dt>
+        <dd>HTTP {{ live.sitemap.status if live.sitemap.status is not none else '—' }}{% if live.sitemap.exists %} · {{ live.sitemap.urls }}개 URL{% endif %}</dd>
+      </div>
+    </dl>
+  </div>
+  <p class="live-diff">{{ live.diff_note }}</p>
+  <p class="credit">
+    실시간 실측은 진단 시점에 AEO Clinic 서버가 User-Agent: GPTBot · ClaudeBot · Google-Extended · PerplexityBot 으로 직접 요청해 확인한 값입니다 ·
+    GenRank 데이터 출처: <a href="{{ live_entity_url }}" target="_blank" rel="noopener">GenRank.com</a>
+  </p>
+</div>

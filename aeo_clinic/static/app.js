@@ -46,7 +46,7 @@
 
     var done = function () {
       if (!btn.getAttribute("data-original")) btn.setAttribute("data-original", btn.textContent);
-      btn.textContent = "복사됨 ✓";
+      btn.textContent = "복사됨";
       btn.classList.add("is-copied");
       window.setTimeout(function () {
         btn.textContent = btn.getAttribute("data-original");
@@ -159,8 +159,8 @@
       });
       if (!found) arr.push({ slug: slug, name: name, score: score, savedAt: now });
       writeSaved(arr);
-      if (status) status.textContent = "저장됨 ✓ (" + arr.length + "개)";
-      btn.textContent = "저장됨 ✓";
+      if (status) status.textContent = "저장됨 (" + arr.length + "개)";
+      btn.textContent = "저장됨";
       window.setTimeout(function () {
         btn.textContent = "이 진단 저장";
       }, 1800);

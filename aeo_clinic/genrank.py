@@ -253,6 +253,11 @@ def category_page_url(key: str, site_base: str = SITE_BASE) -> str:
     return f"{site_base}/ko-kr/c/{quote(str(key), safe='')}"
 
 
+def question_page_url(slug: str, site_base: str = SITE_BASE) -> str:
+    """GenRank.com 질문 페이지 — 예: https://www.genrank.com/ko-kr/q/ai-assistants-best-general"""
+    return f"{site_base}/ko-kr/q/{quote(str(slug), safe='')}"
+
+
 def sources_page_url(site_base: str = SITE_BASE) -> str:
     return f"{site_base}/ko-kr/sources"
 

@@ -46,5 +46,7 @@ def load_settings() -> dict:
         "AEO_CACHE_DIR": cache_dir,
         "AEO_CACHE_TTL": int(get("AEO_CACHE_TTL") or 6 * 3600),
         "AEO_FIXTURES_DIR": get("AEO_FIXTURES_DIR") or "",
+        "AEO_LIVE_SITE_CHECK": get("AEO_LIVE_SITE_CHECK") or "1",
+        "AEO_SITE_CHECK_TTL": int(get("AEO_SITE_CHECK_TTL") or 1800),
         "FLASK_SECRET_KEY": get("FLASK_SECRET_KEY") or "aeo-clinic-dev",
     }

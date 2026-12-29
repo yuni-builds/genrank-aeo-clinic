@@ -1,0 +1,219 @@
+{% extends "base.html" %}
+{% block title %}{% if a and b %}{{ cmp.a_name }} vs {{ cmp.b_name }} — AI 검색 노출 나란히 비교 ({{ a.score.total }} vs {{ b.score.total }}) · AEO Clinic{% else %}두 브랜드 AI 검색 노출 나란히 비교 · AEO Clinic{% endif %}{% endblock %}
+{% block description %}{% if a and b %}‘{{ cmp.a_name }}’와 ‘{{ cmp.b_name }}’의 AEO 종합 점수·6개 AI 엔진별 노출률·공식 스펙 누락 리스크·유령 브랜드 격차 지수를 나란히 비교하고, 뒤처진 브랜드의 개발팀 패치 티켓을 뽑습니다. 출처: GenRank.com{% else %}두 브랜드의 AI 검색 노출을 나란히 비교합니다. 출처: GenRank.com{% endif %}{% endblock %}
+{% block canonical %}{{ url_for('compare', a=a_key, b=b_key, _external=True) }}{% endblock %}
+{% block og_url %}{{ url_for('compare', a=a_key, b=b_key, _external=True) }}{% endblock %}
+{% block og_title %}{% if a and b %}{{ cmp.a_name }} vs {{ cmp.b_name }} — AI 검색 노출 비교 · AEO Clinic{% else %}두 브랜드 AI 검색 노출 비교 · AEO Clinic{% endif %}{% endblock %}
+{% block content %}
+<section class="hero hero-tight compare-hero">
+  <p class="eyebrow">두 브랜드 나란히 비교 · 주간 마케팅·SEO 점검 · 출처: GenRank.com</p>
+  <h1>두 브랜드 AI 노출<br>나란히 비교</h1>
+  <p class="lede">
+    자사와 경쟁사(또는 두 경쟁 브랜드)를 골라 <strong>AEO 점수 · 6개 AI 엔진별 노출률 · 공식 스펙 누락 리스크 · 유령 브랜드 격차 지수</strong>를
+    한 화면에서 비교합니다. 뒤처진 브랜드는 <strong>개발팀 전달용 패치 티켓(Markdown · Slack)</strong>까지 바로 뽑습니다.
+  </p>
+
+  <form class="compare-form" action="{{ url_for('compare') }}" method="get" role="search">
+    <div class="compare-field">
+      <label for="a">브랜드 A</label>
+      <input id="a" name="a" type="search" value="{{ a_key }}" placeholder="예: 쿠팡" autocomplete="off" required minlength="2">
+    </div>
+    <span class="compare-vs" aria-hidden="true">vs</span>
+    <div class="compare-field">
+      <label for="b">브랜드 B</label>
+      <input id="b" name="b" type="search" value="{{ b_key }}" placeholder="예: 스타벅스" autocomplete="off" required minlength="2">
+    </div>
+    <button type="submit">비교하기</button>
+  </form>
+
+  <div class="samples compare-samples">
+    <span>빠른 선택:</span>
+    <a class="chip" href="{{ url_for('compare', a='쿠팡', b='스타벅스') }}">쿠팡 vs 스타벅스</a>
+    <a class="chip" href="{{ url_for('compare', a='토스', b='올리브영-앱') }}">토스 vs 올리브영 앱</a>
+    <a class="chip" href="{{ url_for('compare', a='쿠팡', b='토스') }}">쿠팡 vs 토스</a>
+    <a class="chip" href="{{ url_for('compare', a='스타벅스', b='올리브영-앱') }}">스타벅스 vs 올리브영 앱</a>
+  </div>
+  <p class="muted small">쇼케이스 4개 브랜드(쿠팡 · 스타벅스 · 토스 · 올리브영 앱)는 저장된 실데이터 스냅샷(API 0회), 다른 브랜드는 GenRank.com API로 실시간 진단합니다.</p>
+</section>
+
+{% if compare_error %}
+<p class="warn-note compare-error" role="alert">{{ compare_error }} 기본 비교(쿠팡 vs 스타벅스)로 보여 드립니다.</p>
+{% endif %}
+
+{% if a and b %}
+{% set rep_a = a.report %}
+{% set rep_b = b.report %}
+<section class="compare-cards" aria-label="브랜드 요약">
+  <article class="compare-brand-card grade-{{ a.score.grade.letter|lower }}">
+    <p class="eyebrow">브랜드 A</p>
+    <h2>{{ rep_a.entity.name }}</h2>
+    <p class="cbc-score">
+      <span class="cbc-num">{{ a.score.total }}</span><small>/100</small>
+      <span class="grade-badge grade-{{ a.score.grade.letter|lower }}">{{ a.score.grade.letter }}</span>
+      <span class="cbc-grade">{{ a.score.grade.label }}</span>
+    </p>
+    <p class="cbc-meta">
+      {{ rep_a.entity.website or '공식 홈페이지 미연결' }}
+      {% if rep_a.primary_category %} · {{ rep_a.primary_category.name }} {{ rep_a.primary_category.rank }}위/{{ rep_a.primary_category.total }}개{% endif %}
+    </p>
+    <p class="cbc-meta">AI 크롤러 {{ a.cross.verdict.label }}</p>
+    {% if live_a %}
+    <p class="cbc-live status-{{ live_a.verdict.key }}">
+      실시간 실측 {{ live_a.checked_at_label }}: {{ live_a.verdict.label }} · GPTBot {% if live_a.gpt_bot and live_a.gpt_bot.status is not none %}HTTP {{ live_a.gpt_bot.status }}{% else %}—{% endif %} · HTML 텍스트 {{ live_a.home.text_chars|num }}자 · JSON-LD {{ live_a.home.jsonld_count }}개
+    </p>
+    {% endif %}
+    <p class="cbc-links">
+      <a class="btn-mini" href="{{ rep_a.links.entity }}" target="_blank" rel="noopener">GenRank.com ‘{{ rep_a.entity.name }}’ 데이터 페이지 →</a>
+      <a class="btn-mini" href="{{ rep_a.links.category }}" target="_blank" rel="noopener">‘{{ rep_a.primary_category.name if rep_a.primary_category else '카테고리' }}’ 카테고리 페이지 →</a>
+      <a class="textlink" href="{{ url_for('report', slug=rep_a.entity.slug) }}">진단서 보기 →</a>
+    </p>
+  </article>
+
+  <article class="compare-brand-card grade-{{ b.score.grade.letter|lower }}">
+    <p class="eyebrow">브랜드 B</p>
+    <h2>{{ rep_b.entity.name }}</h2>
+    <p class="cbc-score">
+      <span class="cbc-num">{{ b.score.total }}</span><small>/100</small>
+      <span class="grade-badge grade-{{ b.score.grade.letter|lower }}">{{ b.score.grade.letter }}</span>
+      <span class="cbc-grade">{{ b.score.grade.label }}</span>
+    </p>
+    <p class="cbc-meta">
+      {{ rep_b.entity.website or '공식 홈페이지 미연결' }}
+      {% if rep_b.primary_category %} · {{ rep_b.primary_category.name }} {{ rep_b.primary_category.rank }}위/{{ rep_b.primary_category.total }}개{% endif %}
+    </p>
+    <p class="cbc-meta">AI 크롤러 {{ b.cross.verdict.label }}</p>
+    {% if live_b %}
+    <p class="cbc-live status-{{ live_b.verdict.key }}">
+      실시간 실측 {{ live_b.checked_at_label }}: {{ live_b.verdict.label }} · GPTBot {% if live_b.gpt_bot and live_b.gpt_bot.status is not none %}HTTP {{ live_b.gpt_bot.status }}{% else %}—{% endif %} · HTML 텍스트 {{ live_b.home.text_chars|num }}자 · JSON-LD {{ live_b.home.jsonld_count }}개
+    </p>
+    {% endif %}
+    <p class="cbc-links">
+      <a class="btn-mini" href="{{ rep_b.links.entity }}" target="_blank" rel="noopener">GenRank.com ‘{{ rep_b.entity.name }}’ 데이터 페이지 →</a>
+      <a class="btn-mini" href="{{ rep_b.links.category }}" target="_blank" rel="noopener">‘{{ rep_b.primary_category.name if rep_b.primary_category else '카테고리' }}’ 카테고리 페이지 →</a>
+      <a class="textlink" href="{{ url_for('report', slug=rep_b.entity.slug) }}">진단서 보기 →</a>
+    </p>
+  </article>
+</section>
+
+<section class="panel" id="compare-summary">
+  <h2 class="section-title">1분 요약 <small>이 비교에서 바로 보이는 격차</small></h2>
+  <p class="compare-verdict">{{ cmp.summary.verdict }}</p>
+  <div class="compare-counts">
+    <span class="count-pill">항목별 우세 · <strong>{{ cmp.a_name }} {{ cmp.summary.a_wins }}</strong> : <strong>{{ cmp.b_name }} {{ cmp.summary.b_wins }}</strong> (동점 {{ cmp.summary.ties }})</span>
+    <span class="count-pill">AI 엔진 우세 · <strong>{{ cmp.a_name }} {{ cmp.summary.engine_a_wins }}</strong> : <strong>{{ cmp.b_name }} {{ cmp.summary.engine_b_wins }}</strong> (동점 {{ cmp.summary.engine_ties }})</span>
+  </div>
+  <p class="compare-insights">
+    <strong>{{ cmp.a_name }} —</strong> {{ a.cross.insight }}
+  </p>
+  <p class="compare-insights">
+    <strong>{{ cmp.b_name }} —</strong> {{ b.cross.insight }}
+  </p>
+  {% if live_a %}
+  <p class="compare-insights live-fact-line"><strong>{{ cmp.a_name }} 실시간 실측 —</strong> {{ live_a.fact }}. {{ live_a.implication }}</p>
+  {% endif %}
+  {% if live_b %}
+  <p class="compare-insights live-fact-line"><strong>{{ cmp.b_name }} 실시간 실측 —</strong> {{ live_b.fact }}. {{ live_b.implication }}</p>
+  {% endif %}
+</section>
+
+<section class="panel" id="compare-table">
+  <h2 class="section-title">항목별 비교 <small>초록색 = 유리한 쪽</small></h2>
+  <div class="table-wrap">
+    <table class="data-table compare-table">
+      <thead>
+        <tr>
+          <th>지표</th>
+          <th>{{ cmp.a_name }}</th>
+          <th>{{ cmp.b_name }}</th>
+          <th>유리</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in cmp.rows %}
+        <tr class="cmp-row-{{ r.key }}">
+          <td>
+            <strong>{{ r.label }}</strong>
+            {% if r.hint %}<span class="muted small cmp-hint">{{ r.hint }}</span>{% endif %}
+          </td>
+          <td class="{% if r.winner == 'a' %}is-win{% endif %}">{{ r.a_text }}</td>
+          <td class="{% if r.winner == 'b' %}is-win{% endif %}">{{ r.b_text }}</td>
+          <td>
+            {% if r.winner == 'a' %}<span class="win-pill">{{ cmp.a_name }}</span>
+            {% elif r.winner == 'b' %}<span class="win-pill">{{ cmp.b_name }}</span>
+            {% elif r.winner == 'tie' %}<span class="muted">동점</span>
+            {% else %}<span class="muted">—</span>{% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="credit">
+    AEO 점수 · 유령 브랜드 격차 지수 · 공식 스펙 누락 리스크는 GenRank.com API v2 횟수(언급·시도·인용)와
+    <code>entity.site.reading</code>으로 AEO Clinic이 계산한 자체 지표입니다 · 출처:
+    <a href="{{ rep_a.links.entity }}" target="_blank" rel="noopener">GenRank.com ‘{{ rep_a.entity.name }}’</a> ·
+    <a href="{{ rep_b.links.entity }}" target="_blank" rel="noopener">‘{{ rep_b.entity.name }}’</a>
+  </p>
+</section>
+
+<section class="panel" id="compare-engines">
+  <h2 class="section-title">AI 엔진별 노출률 비교 <small>6개 AI 서비스 · 최근 4주 언급률</small></h2>
+  {% if cmp.engines %}
+  <div class="cmp-engines">
+    {% for e in cmp.engines %}
+    <div class="cmp-engine">
+      <div class="cmp-engine-head">
+        <strong>{{ e.name }}</strong>
+        {% if e.gap_pts is not none %}
+        <span class="cmp-gap {% if e.winner == 'a' %}gap-a{% elif e.winner == 'b' %}gap-b{% endif %}">
+          {% if e.gap_pts > 0 %}{{ cmp.a_name }} +{{ e.gap_pts }}%p{% elif e.gap_pts < 0 %}{{ cmp.b_name }} +{{ -e.gap_pts }}%p{% else %}동점{% endif %}
+        </span>
+        {% endif %}
+      </div>
+      <div class="cmp-engine-row">
+        <span class="cmp-tag">{{ cmp.a_name }}</span>
+        <div class="bar{% if e.winner == 'b' %} bar-b{% endif %}" role="img" aria-label="{{ cmp.a_name }} {{ e.a_text }}"><span style="width: {{ e.a_pct or 0 }}%"></span></div>
+        <span class="cmp-val{% if e.winner == 'a' %} is-win{% endif %}">{{ e.a_text }}</span>
+      </div>
+      <div class="cmp-engine-row">
+        <span class="cmp-tag">{{ cmp.b_name }}</span>
+        <div class="bar{% if e.winner == 'a' %} bar-b{% endif %}" role="img" aria-label="{{ cmp.b_name }} {{ e.b_text }}"><span style="width: {{ e.b_pct or 0 }}%"></span></div>
+        <span class="cmp-val{% if e.winner == 'b' %} is-win{% endif %}">{{ e.b_text }}</span>
+      </div>
+    </div>
+    {% endfor %}
+  </div>
+  {% else %}
+  <p class="muted">엔진별 성적표가 없습니다.</p>
+  {% endif %}
+</section>
+
+{% if ticket %}
+<section class="panel" id="ticket">
+  <h2 class="section-title">개발팀 전달용 패치 티켓 <small>{{ ticket_brand }} 기준 · {{ other_name }} 벤치마크 · Markdown · Slack 원클릭 복사</small></h2>
+  <p class="muted">
+    두 브랜드 중 AEO 점수가 낮은 <strong>{{ ticket_brand }}</strong>를 기준으로, <strong>{{ other_name }}</strong>을 비교 벤치마크로 적은 티켓 초안입니다.
+    국면을 뒤집는 데 필요한 항목과 패치 파일 링크가 그대로 들어 있습니다.
+  </p>
+  <div class="ticket-grid">
+    {% for key in ['markdown', 'slack'] %}
+    {% set tk = ticket[key] %}
+    <article class="ticket-card" id="ticket-{{ key }}">
+      <div class="code-head">
+        <div>
+          <h3 class="code-title">{{ tk.label }}</h3>
+          <span class="code-lang">{{ tk.lines }}줄 · {{ tk.chars }}자 · {{ tk.filename }}</span>
+        </div>
+        <div class="code-actions">
+          <button type="button" class="btn-mini btn-copy" data-copy-target="ticket-body-{{ key }}">복사</button>
+        </div>
+      </div>
+      <pre class="code-block ticket-block" id="ticket-body-{{ key }}" tabindex="0" aria-label="{{ tk.short }} 패치 티켓">{{ tk.text }}</pre>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="credit">출처: <a href="{{ rep_a.links.entity }}" target="_blank" rel="noopener">GenRank.com</a> · AEO Clinic 자체 지표</p>
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

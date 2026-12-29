@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from .cross import build_cross_analysis
 from .diagnosis import build_report
 from .prescription import build_prescriptions
 from .prescription_code import build_code_pack
@@ -25,4 +26,5 @@ def build_bundle(raw: dict, *, entity_ref: str, site_base: str = DEFAULT_SITE_BA
         "blockers": build_blockers(report, score),
         "simulator": build_simulator(report, score),
         "codes": build_code_pack(report, score),
+        "cross": build_cross_analysis(report, score),
     }

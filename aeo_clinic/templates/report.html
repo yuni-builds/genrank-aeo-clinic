@@ -3,6 +3,10 @@
 {% block description %}‘{{ r.entity.name }}’의 6개 AI 성적표, AEO 종합 점수 {{ score.total }}/100({{ score.grade.letter }}), 핵심 차단 원인 3가지와 바로 붙여넣는 처방 코드 3종(robots.txt · llms.txt · JSON-LD), Before→After 점수 시뮬레이터. 출처: GenRank.com{% endblock %}
 {% block og_title %}{{ r.entity.name }} AEO 진단 {{ score.total }}/100 ({{ score.grade.letter }}) — AEO Clinic{% endblock %}
 {% block og_description %}6개 AI 노출률{% if r.score.inclusion_rate_4w is not none %} {{ r.score.inclusion_rate_4w|pct }}{% endif %} · 핵심 차단 원인 3가지 · 처방 코드 3종(robots.txt · llms.txt · JSON-LD) · Before→After 예상 점수. 출처: GenRank.com{% endblock %}
+{% block canonical %}{{ url_for('report', slug=r.entity.slug, _external=True) }}{% endblock %}
+{% block og_url %}{{ url_for('report', slug=r.entity.slug, _external=True) }}{% endblock %}
+{% block og_image %}{{ url_for('report_og', slug=r.entity.slug, _external=True) }}{% endblock %}
+{% block og_image_alt %}{{ r.entity.name }} AEO 진단 {{ score.total }}/100 ({{ score.grade.letter }}) — 공유 카드 · AEO Clinic{% endblock %}
 
 {% block content %}
 <section class="report-hero">
@@ -19,8 +23,9 @@
     {% if r.score.inclusion_rate_4w is not none %} · 언급률 {{ r.score.inclusion_rate_4w|pct }}{% endif %}
   </p>
   <p class="hero-links">
-    <a href="{{ r.links.entity }}" target="_blank" rel="noopener">GenRank.com에서 ‘{{ r.entity.name }}’ 보기 →</a>
-    <a href="{{ r.links.category }}" target="_blank" rel="noopener">카테고리 페이지 →</a>
+    <a href="{{ r.links.entity }}" target="_blank" rel="noopener">GenRank.com에서 ‘{{ r.entity.name }}’ 데이터 페이지 보기 →</a>
+    <a href="{{ r.links.category }}" target="_blank" rel="noopener">{% if r.primary_category %}‘{{ r.primary_category.name }}’ 카테고리 페이지 →{% else %}카테고리 페이지 →{% endif %}</a>
+    <a href="{{ compare_url }}">다른 브랜드와 나란히 비교 →</a>
     <a href="{{ url_for('report_json', slug=r.entity.slug) }}">JSON</a>
   </p>
   {% if r.partial %}
@@ -86,6 +91,115 @@
   </div>
 </section>
 <p class="credit">출처: <a href="{{ r.links.entity }}" target="_blank" rel="noopener">GenRank.com</a> · GenRank API v2 ({{ r.meta.api_version or 'v2' }}, language={{ r.meta.language or 'ko' }}){% if r.window.from_week %} · {{ r.window.from_week }} ~ {{ r.window.to_week }} 4주 창{% endif %}</p>
+
+{% if live %}
+{% set live_entity_url = r.links.entity %}
+<section class="panel panel-live" id="live-panel">
+  {% include "_live_card.html" %}
+</section>
+{% endif %}
+
+<section class="panel" id="cross">
+  <h2 class="section-title">교차 분석 <small>사이트 크롤링 접근성 × AI 엔진별 외부 인용률 · AEO Clinic 자체 지표</small></h2>
+  <div class="cross-head">
+    <p class="cross-insight"><strong>이 진단에서만 보이는 사실 —</strong> {{ cross.insight }}</p>
+    <span class="cross-verdict verdict-{{ cross.verdict.key }}">{{ cross.verdict.label }}</span>
+  </div>
+  <div class="cross-grid">
+    <div class="cross-metric risk-{{ cross.spec_risk.key }}">
+      <span class="cm-label">공식 스펙 누락 리스크</span>
+      <span class="cm-num">{{ cross.spec_risk.score }}<small>/100</small></span>
+      <span class="cm-level">{{ cross.spec_risk.level }} · {{ cross.spec_risk.ready_count }}/{{ cross.spec_risk.measured_count }}종 준비</span>
+      <div class="part-bar cm-bar" role="img" aria-label="공식 스펙 누락 리스크 {{ cross.spec_risk.score }}"><span style="width: {{ cross.spec_risk.score }}%"></span></div>
+      <ul class="spec-list">
+        {% for it in cross.spec_risk.checks %}
+        <li class="spec-item spec-{{ it.state }}">
+          <span class="spec-dot" aria-hidden="true"></span>
+          <span class="spec-name">{{ it.label }}</span>
+          <span class="spec-state">{{ it.state_label }}</span>
+          <span class="spec-evidence">{{ it.evidence }}</span>
+        </li>
+        {% endfor %}
+      </ul>
+    </div>
+
+    <div class="cross-metric ghost-{{ cross.ghost_gap.key }}">
+      <span class="cm-label">유령 브랜드 격차 지수</span>
+      <span class="cm-num">{{ cross.ghost_gap.score }}<small>/100</small></span>
+      <span class="cm-level">{{ cross.ghost_gap.level }}</span>
+      <div class="ghost-bars">
+        <div class="gb-row">
+          <span class="gb-name">AI 노출 강도</span>
+          <span class="part-bar"><span style="width: {{ cross.ghost_gap.exposure }}%"></span></span>
+          <b>{{ cross.ghost_gap.exposure }}</b>
+        </div>
+        <div class="gb-row">
+          <span class="gb-name">공식 출처 인용 강도</span>
+          <span class="part-bar"><span style="width: {{ cross.ghost_gap.citation }}%"></span></span>
+          <b>{{ cross.ghost_gap.citation }}</b>
+        </div>
+      </div>
+      <p class="cm-note">{{ cross.ghost_gap.summary }}</p>
+      <p class="cm-note muted small">{{ cross.ghost_gap.formula }}</p>
+    </div>
+
+    <div class="cross-engines">
+      <h4 class="cross-h4">외부 출처 의존 <small>AI 답변이 공식 홈페이지 대신 인용한 출처</small></h4>
+      <p class="cm-note">
+        자사 사이트 인용률 <strong>{% if cross.ghost_gap.own_cite_rate is not none %}{{ (cross.ghost_gap.own_cite_rate * 100)|round(1) }}%{% else %}—{% endif %}</strong>
+        → 외부 출처 의존 <strong>{{ (cross.external.share * 100)|round(1) }}%</strong>
+      </p>
+      {% if cross.external.top %}
+      <ul class="ext-source-list">
+        {% for s in cross.external.top %}
+        <li>
+          <strong>{{ s.domain }}</strong>
+          <span class="muted">{{ s.type or '—' }} · 인용 {{ s.answers|num }}회 · AI {{ s.surfaces if s.surfaces is not none else '—' }}곳</span>
+        </li>
+        {% endfor %}
+      </ul>
+      {% else %}
+      <p class="muted small">집계된 외부 출처가 없습니다.</p>
+      {% endif %}
+    </div>
+  </div>
+
+  <h3 class="sub-title">AI 엔진별 교차표 — 노출률 × 그 엔진 크롤러 허용 상태</h3>
+  {% if cross.engines %}
+  <div class="table-wrap">
+    <table class="data-table engine-cross-table">
+      <thead>
+        <tr>
+          <th>AI 엔진</th>
+          <th>언급률</th>
+          <th>이 엔진 크롤러</th>
+          <th>교차 판정</th>
+          <th>자사 인용 없이 추정</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for e in cross.engines %}
+        <tr class="flag-{{ e.flag }}">
+          <td><strong>{{ e.name }}</strong></td>
+          <td>{{ e.ratio_pct }}% <span class="muted">({{ e.mentions|num }}/{{ e.trials|num }})</span></td>
+          <td>
+            <span class="state-pill state-{{ e.crawler_state }}">{{ e.crawler_state_label }}</span>
+            <span class="muted small crawler-bots">{{ e.crawler_bots }}</span>
+          </td>
+          <td><span class="flag-pill flag-{{ e.flag }}">{{ e.flag_label }}</span></td>
+          <td>{{ e.est_external_mentions }}회</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p class="muted small">
+    ‘자사 인용 없이 추정’ = 엔진별 언급 횟수 × (1 − 자사 사이트 인용률). GenRank API v2는 엔진별 인용 수를 따로 주지 않아
+    브랜드 전체 인용률을 적용한 추정치입니다.
+  </p>
+  {% endif %}
+  <p class="credit">{{ cross.spec_risk.note }} · 출처: <a href="{{ r.links.entity }}" target="_blank" rel="noopener">GenRank.com ‘{{ r.entity.name }}’ 데이터 페이지</a> · <a href="{{ r.links.category }}" target="_blank" rel="noopener">카테고리 페이지</a></p>
+</section>
 
 <section class="panel" id="blockers">
   <h2 class="section-title">핵심 차단 원인 3가지 <small>점수를 잃은 이유</small></h2>
@@ -211,10 +325,37 @@
       </label>
       {% endfor %}
       {% else %}
-      <p class="muted">모든 점검 항목을 이미 충족했습니다. 🎉</p>
+      <p class="muted">모든 점검 항목을 이미 충족했습니다.</p>
       {% endif %}
     </div>
   </div>
+</section>
+
+<section class="panel" id="ticket">
+  <h2 class="section-title">개발팀 전달용 패치 티켓 <small>Markdown · Slack 포맷 원클릭 복사</small></h2>
+  <p class="muted">
+    이 진단의 점수 · 차단 원인 · 반영 항목 · 패치 파일 링크를 그대로 옮긴 티켓 초안입니다.
+    GitHub 이슈 · 지라 티켓 · Slack 채널에 붙여넣고 담당자와 마감만 정하면 됩니다.
+  </p>
+  <div class="ticket-grid">
+    {% for key in ['markdown', 'slack'] %}
+    {% set tk = ticket[key] %}
+    <article class="ticket-card" id="ticket-{{ key }}">
+      <div class="code-head">
+        <div>
+          <h3 class="code-title">{{ tk.label }}</h3>
+          <span class="code-lang">{{ tk.lines }}줄 · {{ tk.chars }}자 · {{ tk.filename }}</span>
+        </div>
+        <div class="code-actions">
+          <button type="button" class="btn-mini btn-copy" data-copy-target="ticket-body-{{ key }}">복사</button>
+          <a class="btn-mini btn-download" href="{{ url_for('report_json', slug=r.entity.slug) }}" target="_blank" rel="noopener">JSON</a>
+        </div>
+      </div>
+      <pre class="code-block ticket-block" id="ticket-body-{{ key }}" tabindex="0" aria-label="{{ tk.short }} 패치 티켓">{{ tk.text }}</pre>
+    </article>
+    {% endfor %}
+  </div>
+  <p class="credit">티켓의 모든 숫자는 이 진단서와 같은 GenRank.com API v2 응답에서 나왔습니다 · 출처: <a href="{{ r.links.entity }}" target="_blank" rel="noopener">GenRank.com</a></p>
 </section>
 
 <section class="panel" id="surfaces">
@@ -410,15 +551,16 @@
 
 {% if r.questions %}
 <section class="panel" id="questions">
-  <h2 class="section-title">대표 질문 Top {{ r.questions|length }} <small>4주 포함률 순</small></h2>
+  <h2 class="section-title">대표 질문 Top {{ r.questions|length }} <small>4주 포함률 순 · 질문을 누르면 GenRank.com 질문 페이지로 이동</small></h2>
   <ol class="question-list">
     {% for q in r.questions %}
     <li>
-      <span class="q-text">{{ q.text }}</span>
+      <a class="q-text" href="{{ q.url }}" target="_blank" rel="noopener">{{ q.text }}</a>
       <span class="q-meta">
         포함률 {{ q.inclusion_rate_4w|pct }}
         {% if q.mean_rank is not none %} · 평균 {{ '%.1f'|format(q.mean_rank) }}위{% endif %}
         {% if q.status == 'retired' %} · 종료된 질문{% endif %}
+        · <a href="{{ q.url }}" target="_blank" rel="noopener">GenRank.com 질문 페이지 →</a>
       </span>
     </li>
     {% endfor %}
@@ -432,6 +574,7 @@
   <ul class="more-links">
     <li><a href="{{ r.links.entity }}" target="_blank" rel="noopener">‘{{ r.entity.name }}’ 브랜드 페이지</a></li>
     {% if r.primary_category %}<li><a href="{{ r.links.category }}" target="_blank" rel="noopener">‘{{ r.primary_category.name }}’ 카테고리 순위</a></li>{% endif %}
+    {% if r.links.question_text %}<li><a href="{{ r.links.question }}" target="_blank" rel="noopener">대표 질문 ‘{{ r.links.question_text }}’ 페이지</a></li>{% endif %}
     <li><a href="{{ r.links.sources }}" target="_blank" rel="noopener">AI가 인용한 출처 전체</a></li>
     <li><a href="{{ r.links.docs }}" target="_blank" rel="noopener">GenRank API v2 문서</a></li>
   </ul>

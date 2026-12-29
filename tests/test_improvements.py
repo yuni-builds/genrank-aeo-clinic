@@ -173,7 +173,7 @@ class ScoringTests(unittest.TestCase):
     def test_bundle_keys(self):
         bundle = build_bundle(raw_fixture(), entity_ref="testcoffee")
         self.assertEqual(
-            set(bundle), {"report", "cards", "score", "blockers", "simulator", "codes"}
+            set(bundle), {"report", "cards", "score", "blockers", "simulator", "codes", "cross"}
         )
 
 
@@ -296,7 +296,10 @@ class AppV2Tests(unittest.TestCase):
         html = c.get("/rx/testcoffee").get_data(as_text=True)
         self.assertIn("테스트커피 AEO 진단 54.2/100", html)
         self.assertIn('property="og:image"', html)
-        self.assertIn("/static/og-image.png", html)
+        # v3: 진단서마다 고유한 OG 이미지(/rx/<slug>/og.png) · canonical · og:url
+        self.assertIn("/rx/testcoffee/og.png", html)
+        self.assertIn('rel="canonical" href="http://localhost/rx/testcoffee"', html)
+        self.assertIn('property="og:url" content="http://localhost/rx/testcoffee"', html)
         self.assertIn('name="twitter:card" content="summary_large_image"', html)
 
     def test_report_json_includes_v2_fields(self):

@@ -3,6 +3,8 @@
 - `aeo_clinic/data/showcase/*.json` — GenRank.com API v2 실제 응답을 저장한 스냅샷(2026-12-29 생성).
   로그인·검색 없이도 첫 화면에서 바로 실제 처방전을 보여 주기 위한 것. 출처: GenRank.com
 - `live=True`면 GenRank API를 실시간 호출하고, 실패하면 스냅샷으로 자동 대체한다.
+- `checker`(SiteChecker)가 있으면 대상 도메인을 **지금** 직접 HTTP 요청으로 실측해
+  `built["live"]`(실시간 실측 블록)로 붙인다.
 """
 
 from __future__ import annotations
@@ -14,6 +16,7 @@ from pathlib import Path
 
 from .bundle import DEFAULT_SITE_BASE, build_bundle
 from .genrank import attach_live
+from .sitecheck import build_live_block
 
 log = logging.getLogger(__name__)
 
@@ -60,9 +63,22 @@ def resolve_brand(key: str | None) -> dict:
 
 
 def _tabs(active_key: str, site_base: str) -> list[dict]:
+    """쇼케이스 브랜드 4종 탭 — 첫 화면에 GenRank.com 브랜드·카테고리·질문 딥링크를
+    바로 노출하기 위해 rep.links.* 와 대표 질문 TOP 3 링크를 함께 담는다."""
     tabs = []
     for b in SHOWCASE_BRANDS:
         built = _built_snapshot(b["file"], b["slug"], site_base)
+        rep = built["report"] if built else None
+        pc = (rep or {}).get("primary_category") or {}
+        qs = [
+            {
+                "text": q.get("text"),
+                "url": q.get("url"),
+                "inclusion_rate_4w": q.get("inclusion_rate_4w"),
+            }
+            for q in ((rep or {}).get("questions") or [])[:3]
+            if q.get("url")
+        ]
         tabs.append(
             {
                 "key": b["key"],
@@ -71,6 +87,13 @@ def _tabs(active_key: str, site_base: str) -> list[dict]:
                 "active": b["key"] == active_key,
                 "total": built["score"]["total"] if built else None,
                 "grade": built["score"]["grade"]["letter"] if built else None,
+                "entity_url": (rep or {}).get("links", {}).get("entity"),
+                "category_url": (rep or {}).get("links", {}).get("category"),
+                "category_name": pc.get("name"),
+                "category_rank": pc.get("rank"),
+                "category_total": pc.get("total"),
+                "website": (rep or {}).get("entity", {}).get("website"),
+                "questions": qs,
             }
         )
     return tabs
@@ -82,6 +105,7 @@ def load_showcase(
     client=None,
     live: bool = False,
     site_base: str = DEFAULT_SITE_BASE,
+    checker=None,
 ) -> dict:
     """첫 화면 쇼케이스 dict → {showcase, tabs, live, note}."""
     brand = resolve_brand(key)
@@ -116,4 +140,16 @@ def load_showcase(
         }
 
     built["brand"] = {"key": brand["key"], "label": brand["label"], "slug": brand["slug"]}
+
+    # 실시간 도메인 실측 (GenRank 스냅샷과 별개로 '지금' 직접 HTTP 요청)
+    live_block = None
+    if checker is not None:
+        try:
+            website = (built["report"].get("site_audit") or {}).get("host") or built["report"]["entity"].get("website")
+            live_raw = checker.check(website) if website else None
+            if live_raw is not None:
+                live_block = build_live_block(live_raw, built["report"], built.get("cross"))
+        except Exception:  # noqa: BLE001 — 실측 실패가 쇼케이스를 막지 않게
+            log.exception("showcase live site check failed")
+    built["live"] = live_block
     return {"showcase": built, "tabs": tabs, "live": used_live, "note": note}
